@@ -15,6 +15,7 @@ export default function Inquiries() {
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [noteStatus, setNoteStatus] = useState({});
   const navigate = useNavigate();
 
   const load = (silent = false) => {
@@ -43,7 +44,16 @@ export default function Inquiries() {
     setEvents(rows => rows.map(r => (r._id === id ? { ...r, quickNote: value } : r)));
 
   const saveNote = (id, value) => {
-    api.updateQuickNote(id, value).catch(err => setError(err.message));
+    setNoteStatus(s => ({ ...s, [id]: 'saving' }));
+    api.updateQuickNote(id, value)
+      .then(() => {
+        setNoteStatus(s => ({ ...s, [id]: 'saved' }));
+        setTimeout(() => setNoteStatus(s => (s[id] === 'saved' ? { ...s, [id]: undefined } : s)), 1800);
+      })
+      .catch(err => {
+        setError(err.message);
+        setNoteStatus(s => ({ ...s, [id]: 'error' }));
+      });
   };
 
   const user = getCurrentUser();
@@ -107,20 +117,33 @@ export default function Inquiries() {
               {filtered.map(row => (
                 <tr key={row._id}>
                   <td style={{ fontWeight: 500 }}>{row.clientName}</td>
-                  <td>{formatDate(row.eventDate)}</td>
+                  <td>
+                    {row.eventDate
+                      ? formatDate(row.eventDate)
+                      : <em title="No event date has been set yet" style={{ fontStyle: 'italic', fontSize: 12, color: 'var(--color-text-sub)' }}>No date yet</em>}
+                  </td>
                   <td><Badge variant={row.status} /></td>
                   <td style={{ color: 'var(--color-text-sub)' }}>{formatDate(row.lastActivityAt, { month: 'short', day: 'numeric' })}</td>
                   <td>{row.followupsCompleted} of {row.followupsTotal}</td>
                   <td>
-                    <input
-                      className="form-input"
-                      style={{ padding: '5px 8px', fontSize: 12, minWidth: 140 }}
-                      placeholder="Add note..."
-                      value={row.quickNote ?? ''}
-                      onFocus={() => setEditingId(row._id)}
-                      onChange={e => setNote(row._id, e.target.value)}
-                      onBlur={e => { saveNote(row._id, e.target.value); setEditingId(null); }}
-                    />
+                    <div className="quick-note-field">
+                      <input
+                        className="form-input"
+                        style={{ padding: '5px 8px', fontSize: 12, minWidth: 140 }}
+                        placeholder="Add note..."
+                        value={row.quickNote ?? ''}
+                        onFocus={() => setEditingId(row._id)}
+                        onChange={e => setNote(row._id, e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter') { saveNote(row._id, e.target.value); e.target.blur(); } }}
+                        onBlur={e => { saveNote(row._id, e.target.value); setEditingId(null); }}
+                        title="Press Enter or click away to save this note"
+                      />
+                      <span className={`quick-note-status quick-note-status-${noteStatus[row._id] ?? 'idle'}`}>
+                        {noteStatus[row._id] === 'saving' && 'Saving…'}
+                        {noteStatus[row._id] === 'saved' && '✓ Saved'}
+                        {noteStatus[row._id] === 'error' && '! Not saved'}
+                      </span>
+                    </div>
                   </td>
                   <td>
                     <div style={{ display: 'flex', gap: 6 }}>

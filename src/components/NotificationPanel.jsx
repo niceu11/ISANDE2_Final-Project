@@ -47,7 +47,9 @@ export default function NotificationPanel() {
     .map(s => ({ ...s, items: items.filter(i => i.type === s.key) }))
     .filter(s => s.items.length > 0);
 
-  const urgentCount = items.filter(i => i.priority === 'urgent').length;
+  const urgentItems = items.filter(i => i.priority === 'urgent');
+  const urgentCount = urgentItems.length;
+  const firstUrgentDest = urgentItems.length ? destinationFor(urgentItems[0], role) : null;
 
   return (
     <aside className="notif-panel">
@@ -63,10 +65,23 @@ export default function NotificationPanel() {
       </div>
 
       {urgentCount > 0 && (
-        <div className="notif-urgent-banner">
-          <span className="notif-urgent-banner-dot" />
-          {urgentCount} need{urgentCount === 1 ? 's' : ''} your attention first
-        </div>
+        firstUrgentDest ? (
+          <button
+            type="button"
+            className="notif-urgent-banner notif-urgent-banner-clickable"
+            onClick={() => navigate(firstUrgentDest)}
+            title={urgentItems[0].text}
+          >
+            <span className="notif-urgent-banner-dot" />
+            {urgentCount} need{urgentCount === 1 ? 's' : ''} your attention first
+            <span className="notif-urgent-banner-arrow">→</span>
+          </button>
+        ) : (
+          <div className="notif-urgent-banner">
+            <span className="notif-urgent-banner-dot" />
+            {urgentCount} need{urgentCount === 1 ? 's' : ''} your attention first
+          </div>
+        )
       )}
 
       <div className="notif-panel-body">

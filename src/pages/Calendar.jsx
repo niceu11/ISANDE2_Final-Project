@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
 import Calendar from '../components/Calendar';
 import Card from '../components/Card';
@@ -14,6 +15,9 @@ export default function CalendarPage() {
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [searchParams] = useSearchParams();
+  const focusDateParam = searchParams.get('date');
+  const focusDate = focusDateParam ? new Date(focusDateParam) : null;
 
   const load = (silent = false) => {
     if (!silent) setLoading(true);
@@ -41,8 +45,12 @@ export default function CalendarPage() {
     .filter(e => ['confirmed', 'pencil'].includes(e.status) && e.eventDate)
     .map(e => ({ id: e._id, date: e.eventDate, status: e.status, clientName: e.clientName, venue: e.venue }));
 
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+
   const upcomingList = events
-    .filter(e => ['confirmed', 'pencil'].includes(e.status) && e.eventDate)
+    .filter(e => ['confirmed', 'pencil'].includes(e.status) && e.eventDate && new Date(e.eventDate) >= startOfToday)
+    .sort((a, b) => new Date(a.eventDate) - new Date(b.eventDate))
     .slice(0, 6);
 
   return (
@@ -61,7 +69,7 @@ export default function CalendarPage() {
 
         {!loading && !error && (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 24, alignItems: 'start' }}>
-            <Calendar events={calendarEvents} notes={notes} onAddNote={handleAddNote} role={role} />
+            <Calendar events={calendarEvents} notes={notes} onAddNote={handleAddNote} role={role} focusDate={focusDate} />
 
             <Card title="Upcoming Events" accent="sage">
               {upcomingList.length === 0 && <p style={{ color: 'var(--color-text-sub)', fontSize: 13 }}>No upcoming events.</p>}

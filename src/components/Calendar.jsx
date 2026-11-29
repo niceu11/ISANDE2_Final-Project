@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Badge from './Badge';
 import './Calendar.css';
@@ -17,7 +17,7 @@ function sameDate(a, b) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
-export default function Calendar({ events = [], notes = [], onAddNote, role }) {
+export default function Calendar({ events = [], notes = [], onAddNote, role, focusDate }) {
   const navigate = useNavigate();
   const today = new Date();
   const [current, setCurrent] = useState({ year: today.getFullYear(), month: today.getMonth() });
@@ -25,6 +25,19 @@ export default function Calendar({ events = [], notes = [], onAddNote, role }) {
   const [draftText, setDraftText] = useState('');
   const [draftType, setDraftType] = useState('note');
   const [saving, setSaving] = useState(false);
+  const [highlightDay, setHighlightDay] = useState(null);
+
+  // Jump straight to a specific date (e.g. arriving from a search result) and open it.
+  useEffect(() => {
+    if (!focusDate) return;
+    const d = new Date(focusDate);
+    if (Number.isNaN(d.getTime())) return;
+    setCurrent({ year: d.getFullYear(), month: d.getMonth() });
+    setSelectedDay(d.getDate());
+    setHighlightDay(d.getDate());
+    setDraftText('');
+    setDraftType('note');
+  }, [focusDate]);
 
   const { year, month } = current;
   const firstDay = new Date(year, month, 1).getDay();
@@ -55,6 +68,7 @@ export default function Calendar({ events = [], notes = [], onAddNote, role }) {
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
 
   const prev = () => {
+    setHighlightDay(null);
     setCurrent(c => {
       const m = c.month === 0 ? 11 : c.month - 1;
       const y = c.month === 0 ? c.year - 1 : c.year;
@@ -62,6 +76,7 @@ export default function Calendar({ events = [], notes = [], onAddNote, role }) {
     });
   };
   const next = () => {
+    setHighlightDay(null);
     setCurrent(c => {
       const m = c.month === 11 ? 0 : c.month + 1;
       const y = c.month === 11 ? c.year + 1 : c.year;
@@ -72,11 +87,12 @@ export default function Calendar({ events = [], notes = [], onAddNote, role }) {
   const openDay = (day) => {
     if (!day) return;
     setSelectedDay(day);
+    setHighlightDay(null);
     setDraftText('');
     setDraftType('note');
   };
 
-  const closeDay = () => setSelectedDay(null);
+  const closeDay = () => { setSelectedDay(null); setHighlightDay(null); };
 
   const selectedDate = selectedDay ? new Date(year, month, selectedDay) : null;
   const notesForSelected = selectedDay ? (noteMap[selectedDay] ?? []) : [];
@@ -109,13 +125,14 @@ export default function Calendar({ events = [], notes = [], onAddNote, role }) {
           const dayEvents = day ? (eventMap[day] ?? []) : [];
           const dayNotes = day ? (noteMap[day] ?? []) : [];
           const isToday = day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+          const isHighlighted = day === highlightDay;
           const isClickable = Boolean(day && (onAddNote || dayEvents.length));
           const Tag = isClickable ? 'button' : 'div';
           return (
             <Tag
               key={i}
               type={isClickable ? 'button' : undefined}
-              className={`cal-cell ${day ? '' : 'cal-cell-empty'} ${isToday ? 'cal-cell-today' : ''} ${isClickable ? 'cal-cell-clickable' : ''}`}
+              className={`cal-cell ${day ? '' : 'cal-cell-empty'} ${isToday ? 'cal-cell-today' : ''} ${isClickable ? 'cal-cell-clickable' : ''} ${isHighlighted ? 'cal-cell-highlight' : ''}`}
               onClick={isClickable ? () => openDay(day) : undefined}
               aria-label={day ? `${MONTHS[month]} ${day}, ${year}${isClickable ? ' — view events, add a note or deadline' : ''}` : undefined}
               disabled={!isClickable && !day}

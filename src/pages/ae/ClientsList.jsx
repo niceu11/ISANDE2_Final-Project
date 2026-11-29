@@ -145,7 +145,9 @@ export default function ClientsList() {
                     label={row.contractStatus === 'signed' ? 'Signed' : 'Pending'}
                   />
                 </td>
-                <td style={{ color: 'var(--color-text-sub)' }}>{row.venue || '—'}</td>
+                <td style={{ color: 'var(--color-text-sub)' }}>
+                  {row.venue || <em title="No venue has been assigned to this event yet" style={{ fontStyle: 'italic', fontSize: 12 }}>Not yet assigned</em>}
+                </td>
                 <td>
                   <button className="btn btn-secondary" style={{ padding: '5px 12px', fontSize: 12 }}
                     onClick={() => navigate(`/ae/clients/${row._id}`)}>

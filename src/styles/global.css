@@ -137,6 +137,37 @@
 
 .filter-select:focus { outline: none; border-color: var(--gold); }
 
+/* Inline quick-note save feedback */
+.quick-note-field {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.quick-note-status {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+}
+
+.quick-note-status-saving,
+.quick-note-status-saved,
+.quick-note-status-error {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.quick-note-status-saving { color: var(--color-text-sub); }
+.quick-note-status-saved  { color: var(--sage-text); }
+.quick-note-status-error  { color: var(--terracotta-text); }
+
 /* Stat cards row */
 .stats-grid {
   display: grid;
@@ -227,6 +258,41 @@
 }
 
 .modal-actions .btn { flex: 1; justify-content: center; }
+
+/* Quick-view modal (search result preview for non-AE roles) */
+.quick-view-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.quick-view-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-top: 1px solid var(--color-border);
+}
+
+.quick-view-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 13px;
+}
+
+.quick-view-row span { color: var(--color-text-sub); }
+.quick-view-row strong { color: var(--color-text); font-weight: 500; text-align: right; }
+
+.quick-view-note {
+  font-size: 11.5px;
+  color: var(--color-text-sub);
+  margin-top: var(--space-md);
+  font-style: italic;
+}
 
 /* Empty state */
 .empty-state {

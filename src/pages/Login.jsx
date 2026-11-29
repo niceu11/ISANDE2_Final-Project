@@ -23,17 +23,26 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [invalidFields, setInvalidFields] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
 
   const signIn = async (loginEmail, loginPassword) => {
     setError('');
+    setInvalidFields(false);
     setLoading(true);
     try {
       const user = await api.login(loginEmail, loginPassword);
       localStorage.setItem('soiree-user', JSON.stringify(user));
       navigate(ROLE_ROUTES[user.role] ?? '/login');
     } catch (err) {
-      setError(err.message || 'Login failed');
+      setError(
+        err.message === 'Invalid email or password'
+          ? "We couldn't match that email and password. Check both fields and try again."
+          : (err.message || 'Login failed — please try again.')
+      );
+      setInvalidFields(true);
+      setPassword('');
     } finally {
       setLoading(false);
     }
@@ -42,6 +51,10 @@ export default function Login() {
   const handleLogin = (e) => {
     e.preventDefault();
     signIn(email, password);
+  };
+
+  const clearFieldError = () => {
+    if (invalidFields) { setInvalidFields(false); setError(''); }
   };
 
   return (
@@ -54,37 +67,54 @@ export default function Login() {
           <p className="login-tagline">Event Management System</p>
         </div>
 
-        <form className="login-form" onSubmit={handleLogin}>
+        <form className={`login-form ${invalidFields ? 'login-form-shake' : ''}`} onSubmit={handleLogin}>
           <div className="form-group">
-            <label className="form-label">Email address</label>
+            <label className="form-label" htmlFor="login-email">Email address</label>
             <input
-              className="form-input"
+              id="login-email"
+              className={`form-input ${invalidFields ? 'form-input-invalid' : ''}`}
               type="email"
               placeholder="you@soireeeventsplace.com"
               value={email}
-              onChange={e => setEmail(e.target.value)}
+              onChange={e => { setEmail(e.target.value); clearFieldError(); }}
+              aria-invalid={invalidFields}
               required
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Password</label>
+            <label className="form-label" htmlFor="login-password">Password</label>
             <input
-              className="form-input"
+              id="login-password"
+              className={`form-input ${invalidFields ? 'form-input-invalid' : ''}`}
               type="password"
               placeholder="••••••••"
               value={password}
-              onChange={e => setPassword(e.target.value)}
+              onChange={e => { setPassword(e.target.value); clearFieldError(); }}
+              aria-invalid={invalidFields}
               required
             />
           </div>
 
           {error && (
-            <p style={{ color: 'var(--terracotta-text)', fontSize: 13, marginTop: -8 }}>{error}</p>
+            <p className="login-error" role="alert">
+              <span className="login-error-icon">!</span>
+              {error}
+            </p>
           )}
 
           <button className="btn btn-primary login-btn" type="submit" disabled={loading}>
             {loading ? 'Signing in…' : 'Sign In'}
           </button>
+
+          <button type="button" className="login-help-link" onClick={() => setShowHelp(s => !s)}>
+            Need help signing in?
+          </button>
+          {showHelp && (
+            <p className="login-help-text">
+              Contact your Soirée Hub administrator to reset your password or get access:{' '}
+              <a href="mailto:admin@soireeeventsplace.com">admin@soireeeventsplace.com</a>
+            </p>
+          )}
         </form>
 
         <div className="login-quick">
