@@ -88,6 +88,10 @@ router.patch('/:id/status', asyncHandler(async (req, res) => {
   const event = await Event.findById(req.params.id);
   if (!event) return res.status(404).json({ error: 'Event not found' });
 
+  if (event.status === 'confirmed' && status !== 'confirmed') {
+    return res.status(400).json({ error: 'This booking is confirmed — status can no longer be changed' });
+  }
+
   if (status === 'confirmed' && !event.eventDate) {
     return res.status(400).json({ error: 'Set an event date before confirming this booking' });
   }
