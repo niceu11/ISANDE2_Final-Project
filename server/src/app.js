@@ -19,6 +19,12 @@ app.use('/api/calendar-notes', calendarNoteRoutes);
 app.use('/api/audit-logs', auditLogRoutes);
 
 app.use((err, req, res, next) => {
+  if (err.name === 'CastError') {
+    return res.status(400).json({ error: `Invalid ${err.path}: "${err.value}"` });
+  }
+  if (err.name === 'ValidationError') {
+    return res.status(400).json({ error: Object.values(err.errors).map(e => e.message).join('; ') });
+  }
   console.error(err);
   res.status(500).json({ error: 'Internal server error' });
 });
