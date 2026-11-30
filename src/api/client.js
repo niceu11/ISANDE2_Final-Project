@@ -110,7 +110,3 @@ export function determineFollowUp(event, payment) {
   }
   return { type: 'general', label: 'General follow-up', message: buildFollowUpMessage(event) };
 }
-
-export function openSmsComposer(phone, message) {
-  window.location.href = `sms:${phone}?body=${encodeURIComponent(message)}`;
-}

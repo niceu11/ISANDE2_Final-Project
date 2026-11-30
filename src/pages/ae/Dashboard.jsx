@@ -6,7 +6,7 @@ import Badge from '../../components/Badge';
 import InquiryModal from './InquiryModal';
 import DashboardSkeleton from '../../components/Skeleton';
 import ErrorPanel from '../../components/ErrorPanel';
-import { api, formatCurrency, formatDate, daysOverdue, buildFollowUpMessage, openSmsComposer } from '../../api/client';
+import { api, formatCurrency, formatDate, daysOverdue } from '../../api/client';
 import { usePolling } from '../../hooks/usePolling';
 import { getCurrentUser } from '../../components/RequireAuth';
 import { useToast } from '../../hooks/useToast';
@@ -79,12 +79,12 @@ export default function AEDashboard() {
       showToast(`No phone number on file for ${event.clientName}.`, 'error');
       return;
     }
-    openSmsComposer(event.contact, buildFollowUpMessage(event, user?.name));
     try {
       await api.logFollowUp(event._id, 'sms', user?.name, user?.role);
       load(true);
-    } catch {
-      // SMS composer already opened; logging failure isn't worth blocking the user over.
+      showToast(`SMS follow-up sent to ${event.clientName}.`, 'success');
+    } catch (err) {
+      showToast(err.message || 'Could not send the follow-up', 'error');
     }
   };
 
@@ -163,16 +163,16 @@ export default function AEDashboard() {
             </div>
 
             {/* Lead counts — click to jump to that filter in Inquiries */}
-            <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', maxWidth: 480, marginBottom: 28 }}>
+            <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', marginBottom: 28 }}>
               {Object.entries(leadCounts).map(([status, count]) => (
                 <button
                   key={status}
                   type="button"
                   onClick={() => navigate(`/ae/inquiries?status=${status}`)}
-                  style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
+                  style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left', width: '100%' }}
                   title={`View ${status} leads in Inquiries`}
                 >
-                  <Card accent={status === 'hot' ? 'terracotta' : status === 'warm' ? 'gold' : 'navy'}>
+                  <Card accent={status === 'hot' ? 'terracotta' : status === 'warm' ? 'gold' : 'navy'} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
                     <div style={{ fontSize: 32, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--color-heading)' }}>{count}</div>
                     <Badge variant={status} />
                     <div style={{ fontSize: 11, color: 'var(--color-text-sub)', marginTop: 4 }}>leads</div>

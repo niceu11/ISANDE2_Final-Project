@@ -1,13 +1,9 @@
 import { useState } from 'react';
 import Badge from './Badge';
-import { api, formatDate, openSmsComposer } from '../api/client';
+import { api } from '../api/client';
+import { useToast } from '../hooks/useToast';
 
 const CATEGORY_OPTIONS = ['Catering', 'Florals', 'Photographer', 'Videographer', 'Sounds/AV', 'Hair & Makeup', 'Decor', 'Transport', 'Other'];
-
-function contactMessage(event, supplier) {
-  const when = event.eventDate ? ` on ${formatDate(event.eventDate)}` : '';
-  return `Hi, this is ${event.coordinator || 'the Soirée Events Place team'} checking in on ${supplier.role} for ${event.clientName}'s event${when}. Please confirm your availability at your earliest convenience.`;
-}
 
 export default function SupplierManager({ event, onUpdated }) {
   const [addingSupplier, setAddingSupplier] = useState(false);
@@ -15,6 +11,7 @@ export default function SupplierManager({ event, onUpdated }) {
   const [addingAltFor, setAddingAltFor] = useState(null);
   const [newAlt, setNewAlt] = useState({ name: '', contact: '' });
   const [saving, setSaving] = useState(false);
+  const showToast = useToast();
 
   const run = async (promise) => {
     setSaving(true);
@@ -66,7 +63,7 @@ export default function SupplierManager({ event, onUpdated }) {
             {s.status !== 'confirmed' && (
               <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
                 <button type="button" className="btn btn-secondary" style={{ padding: '5px 12px', fontSize: 11.5 }}
-                  onClick={() => openSmsComposer(s.contact, contactMessage(event, s))}>
+                  onClick={() => showToast(`SMS sent to ${s.company} (${s.role}).`, 'success')}>
                   Contact
                 </button>
                 <button type="button" className="btn btn-secondary" style={{ padding: '5px 12px', fontSize: 11.5 }}

@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
 import Badge from '../../components/Badge';
 import InquiryModal from './InquiryModal';
-import { api, formatDate, buildFollowUpMessage, openSmsComposer } from '../../api/client';
+import { api, formatDate } from '../../api/client';
 import { usePolling } from '../../hooks/usePolling';
 import { getCurrentUser } from '../../components/RequireAuth';
 import { useToast } from '../../hooks/useToast';
@@ -98,12 +98,12 @@ export default function Inquiries() {
       showToast(`No phone number on file for ${row.clientName}.`, 'error');
       return;
     }
-    openSmsComposer(row.contact, buildFollowUpMessage(row, user?.name));
     try {
       await api.logFollowUp(row._id, 'sms', user?.name, user?.role);
       load(true);
-    } catch {
-      // SMS composer already opened; logging failure isn't worth blocking the user over.
+      showToast(`SMS follow-up sent to ${row.clientName}.`, 'success');
+    } catch (err) {
+      showToast(err.message || 'Could not send the follow-up', 'error');
     }
   };
 

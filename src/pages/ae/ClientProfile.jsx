@@ -10,7 +10,7 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import SupplierManager from '../../components/SupplierManager';
 import { getCurrentUser } from '../../components/RequireAuth';
 import {
-  api, formatCurrency, formatDate, openSmsComposer, determineFollowUp,
+  api, formatCurrency, formatDate, determineFollowUp,
 } from '../../api/client';
 
 const STATUS_OPTIONS = [
@@ -130,13 +130,12 @@ export default function ClientProfile() {
     }
     const followUp = determineFollowUp(client, payment);
     setSendingFollowUp(true);
-    openSmsComposer(client.contact, followUp.message);
     try {
       const updated = await api.logFollowUp(client._id, 'sms', user?.name, user?.role);
       setClient(updated);
       showToast(`SMS follow-up sent to ${client.clientName} — ${followUp.label}.`);
-    } catch {
-      showToast('SMS composer opened, but the follow-up could not be logged.', 'error');
+    } catch (err) {
+      showToast(err.message || 'Could not send the follow-up', 'error');
     } finally {
       setSendingFollowUp(false);
     }
