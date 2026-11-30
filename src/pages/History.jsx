@@ -28,11 +28,29 @@ const CATEGORY_OPTIONS = [
   { value: 'supplier', label: 'Suppliers' },
 ];
 
+const SORT_OPTIONS = [
+  { value: 'newest', label: 'Newest First' },
+  { value: 'oldest', label: 'Oldest First' },
+  { value: 'actor', label: 'Actor (A–Z)' },
+];
+
 function matchesCategory(action, category) {
   if (category === 'all') return true;
   if (category === 'payment') return action.startsWith('payment.');
   if (category === 'supplier') return action.startsWith('supplier.');
   return action === category;
+}
+
+function sortLogs(logs, sortOrder) {
+  const sorted = [...logs];
+  if (sortOrder === 'oldest') {
+    sorted.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+  } else if (sortOrder === 'actor') {
+    sorted.sort((a, b) => (a.actorName || 'System').localeCompare(b.actorName || 'System'));
+  } else {
+    sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }
+  return sorted;
 }
 
 function formatTimestamp(dateStr) {
@@ -45,6 +63,8 @@ export default function History() {
   const role = getCurrentUser()?.role ?? 'manager';
   const [logs, setLogs] = useState([]);
   const [category, setCategory] = useState('all');
+  const [actorFilter, setActorFilter] = useState('all');
+  const [sortOrder, setSortOrder] = useState('newest');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -59,7 +79,17 @@ export default function History() {
   useEffect(load, []);
   usePolling(() => load(true));
 
-  const filtered = logs.filter(l => matchesCategory(l.action, category));
+  const actorOptions = [...new Set(logs.map(l => l.actorName || 'System'))].sort((a, b) => a.localeCompare(b));
+
+  const filtered = sortLogs(
+    logs.filter(l =>
+      matchesCategory(l.action, category) &&
+      (actorFilter === 'all' || (l.actorName || 'System') === actorFilter)),
+    sortOrder,
+  );
+
+  const hasActiveFilters = category !== 'all' || actorFilter !== 'all' || sortOrder !== 'newest';
+  const clearFilters = () => { setCategory('all'); setActorFilter('all'); setSortOrder('newest'); };
 
   return (
     <AppLayout role={role}>
@@ -81,8 +111,25 @@ export default function History() {
             ))}
           </select>
         </div>
-        {category !== 'all' && (
-          <button type="button" className="filter-clear" onClick={() => setCategory('all')}>Clear filters</button>
+        <div className="filter-field">
+          <label className="filter-field-label" htmlFor="history-actor">Made by</label>
+          <select id="history-actor" className="filter-select" value={actorFilter} onChange={e => setActorFilter(e.target.value)}>
+            <option value="all">Everyone</option>
+            {actorOptions.map(name => (
+              <option key={name} value={name}>{name}</option>
+            ))}
+          </select>
+        </div>
+        <div className="filter-field">
+          <label className="filter-field-label" htmlFor="history-sort">Sort by</label>
+          <select id="history-sort" className="filter-select" value={sortOrder} onChange={e => setSortOrder(e.target.value)}>
+            {SORT_OPTIONS.map(opt => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
+        {hasActiveFilters && (
+          <button type="button" className="filter-clear" onClick={clearFilters}>Clear filters</button>
         )}
       </div>
 
@@ -117,7 +164,16 @@ export default function History() {
                   </tr>
                 ))}
                 {filtered.length === 0 && (
-                  <tr><td colSpan={5} className="table-empty"><span className="table-empty-text">No activity recorded yet.</span></td></tr>
+                  <tr>
+                    <td colSpan={5} className="table-empty">
+                      <div className="table-empty-text">
+                        {logs.length === 0 ? 'No activity recorded yet.' : 'No activity matches these filters.'}
+                      </div>
+                      {logs.length > 0 && (
+                        <button type="button" className="filter-clear" onClick={clearFilters}>Clear filters</button>
+                      )}
+                    </td>
+                  </tr>
                 )}
               </tbody>
             </table>
