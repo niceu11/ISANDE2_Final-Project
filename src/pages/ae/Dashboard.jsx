@@ -125,7 +125,7 @@ export default function AEDashboard() {
                       key={i}
                       type="button"
                       onClick={() => navigate(`/ae/payments/${o.eventId}`)}
-                      style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: i < overdue.length - 1 ? '1px solid var(--color-border)' : 'none', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', font: 'inherit' }}
+                      style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', background: 'none', border: 'none', borderBottom: i < overdue.length - 1 ? '1px solid var(--color-border)' : 'none', textAlign: 'left', cursor: 'pointer', font: 'inherit' }}
                     >
                       <div>
                         <div style={{ fontWeight: 500, fontSize: 13, color: 'var(--color-text)' }}>{o.client}</div>
