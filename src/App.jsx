@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import RequireAuth from './components/RequireAuth';
 
 import Login            from './pages/Login';
+import Profile          from './pages/Profile';
 import CalendarPage     from './pages/Calendar';
 import Reports          from './pages/Reports';
 import History          from './pages/History';
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="/"                element={<Navigate to="/login" replace />} />
         <Route path="/login"           element={<Login />} />
 
+        <Route path="/profile"         element={<RequireAuth allow={ALL_ROLES}><Profile /></RequireAuth>} />
         <Route path="/calendar"        element={<RequireAuth allow={ALL_ROLES}><CalendarPage /></RequireAuth>} />
         <Route path="/reports"         element={<RequireAuth allow={['manager', 'ceo']}><Reports /></RequireAuth>} />
         <Route path="/history"         element={<RequireAuth allow={['manager', 'ceo']}><History /></RequireAuth>} />

@@ -101,7 +101,11 @@
   border-top: 1px solid rgba(255,255,255,0.08);
 }
 
-.sidebar-theme-toggle {
+.sidebar-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 14px;
 }
 
@@ -109,7 +113,16 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  margin-bottom: 14px;
+  min-width: 0;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  padding: 4px;
+  margin: -4px;
+  transition: background 0.15s ease;
+}
+
+.sidebar-user:hover {
+  background: rgba(255,255,255,0.06);
 }
 
 .sidebar-avatar {
@@ -189,8 +202,7 @@
   .sidebar-link-label,
   .sidebar-user-name,
   .sidebar-user-title,
-  .sidebar-logout-label,
-  .sidebar-theme-toggle {
+  .sidebar-logout-label {
     display: none;
   }
 
@@ -219,8 +231,14 @@
     align-items: center;
   }
 
-  .sidebar-user {
+  .sidebar-footer-row {
+    flex-direction: column;
+    gap: 10px;
     margin-bottom: 10px;
+  }
+
+  .sidebar-user {
+    margin: 0;
   }
 
   .sidebar-logout {

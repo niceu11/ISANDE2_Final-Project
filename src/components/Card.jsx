@@ -1,8 +1,8 @@
 import './Card.css';
 
-export default function Card({ children, accent, title, subtitle, urgent, badge, className = '' }) {
+export default function Card({ children, accent, title, subtitle, urgent, badge, className = '', style }) {
   return (
-    <div className={`card ${accent ? `card-accent card-accent-${accent}` : ''} ${urgent ? 'card-urgent' : ''} ${className}`}>
+    <div className={`card ${accent ? `card-accent card-accent-${accent}` : ''} ${urgent ? 'card-urgent' : ''} ${className}`} style={style}>
       {(title || subtitle) && (
         <div className="card-header">
           <div className="card-header-row">

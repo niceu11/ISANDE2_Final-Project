@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import ShieldCrest from './ShieldCrest';
 import ThemeToggle from './ThemeToggle';
 import { getCurrentUser } from './RequireAuth';
@@ -82,15 +82,17 @@ export default function Sidebar({ role }) {
       </nav>
 
       <div className="sidebar-footer">
-        <ThemeToggle className="sidebar-theme-toggle" />
-        <div className="sidebar-user">
-          <div className="sidebar-avatar">
-            {user.name.charAt(0)}
-          </div>
-          <div>
-            <div className="sidebar-user-name">{user.name}</div>
-            <div className="sidebar-user-title">{user.title}</div>
-          </div>
+        <div className="sidebar-footer-row">
+          <Link to="/profile" className="sidebar-user" title="View profile">
+            <div className="sidebar-avatar">
+              {user.name.charAt(0)}
+            </div>
+            <div>
+              <div className="sidebar-user-name">{user.name}</div>
+              <div className="sidebar-user-title">{user.title}</div>
+            </div>
+          </Link>
+          <ThemeToggle className="sidebar-theme-toggle" />
         </div>
         <button
           className="sidebar-logout"

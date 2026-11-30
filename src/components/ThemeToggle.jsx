@@ -3,27 +3,17 @@ import './ThemeToggle.css';
 
 export default function ThemeToggle({ className = '' }) {
   const { theme, setTheme } = useTheme();
+  const isDark = theme === 'dark';
 
   return (
-    <div className={`theme-toggle ${className}`} role="group" aria-label="Appearance">
-      <button
-        type="button"
-        className={`theme-toggle-btn ${theme === 'light' ? 'theme-toggle-btn-active' : ''}`}
-        onClick={() => setTheme('light')}
-        aria-pressed={theme === 'light'}
-        title="Light mode"
-      >
-        ☀ Light
-      </button>
-      <button
-        type="button"
-        className={`theme-toggle-btn ${theme === 'dark' ? 'theme-toggle-btn-active' : ''}`}
-        onClick={() => setTheme('dark')}
-        aria-pressed={theme === 'dark'}
-        title="Dark mode"
-      >
-        🌙 Dark
-      </button>
-    </div>
+    <button
+      type="button"
+      className={`theme-toggle-btn ${className}`}
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+    >
+      {isDark ? '☀' : '🌙'}
+    </button>
   );
 }
