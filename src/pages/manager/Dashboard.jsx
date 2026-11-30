@@ -171,12 +171,30 @@ export default function ManagerDashboard() {
         {pendingVerify && (
           <ConfirmDialog
             title="Verify this payment?"
-            message={`${pendingVerify.client}'s ${pendingVerify.label.toLowerCase()} of ${pendingVerify.amount} — proof submitted: "${pendingVerify.proofFileName || 'proof-of-payment'}"${pendingVerify.proofUploadedAt ? ` on ${formatDate(pendingVerify.proofUploadedAt, { month: 'short', day: 'numeric' })}` : ''}. Confirm you've checked this against the bank record. This marks it as verified and can't be undone from here.`}
+            message="Confirm you've checked this against the bank record. This marks it as verified and can't be undone from here."
             confirmLabel="Verify Payment"
             busy={verifying}
             onConfirm={confirmVerify}
             onCancel={() => setPendingVerify(null)}
-          />
+          >
+            <div className="quick-view-rows" style={{ marginBottom: 'var(--space-md)' }}>
+              <div className="quick-view-row">
+                <span>Client</span>
+                <strong>{pendingVerify.client}</strong>
+              </div>
+              <div className="quick-view-row">
+                <span>{pendingVerify.label}</span>
+                <strong>{pendingVerify.amount}</strong>
+              </div>
+              <div className="quick-view-row">
+                <span>Proof submitted</span>
+                <strong>
+                  {pendingVerify.proofFileName || 'proof-of-payment'}
+                  {pendingVerify.proofUploadedAt ? ` · ${formatDate(pendingVerify.proofUploadedAt, { month: 'short', day: 'numeric' })}` : ''}
+                </strong>
+              </div>
+            </div>
+          </ConfirmDialog>
         )}
     </AppLayout>
   );

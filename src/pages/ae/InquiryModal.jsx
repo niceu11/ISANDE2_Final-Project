@@ -5,15 +5,23 @@ import Modal from '../../components/Modal';
 
 export default function InquiryModal({ onClose, onSaved }) {
   const titleId = useId();
+  const discardTitleId = useId();
   const [form, setForm] = useState({
     clientName: '', contact: '', eventDate: '',
     eventType: 'wedding', venue: '', ceremony: 'church', notes: false,
   });
+  const [dirty, setDirty] = useState(false);
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [availability, setAvailability] = useState(null); // null | { checking } | { conflicts }
 
-  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+  const set = (k, v) => { setForm(f => ({ ...f, [k]: v })); setDirty(true); };
+
+  const requestClose = () => {
+    if (dirty) setConfirmingDiscard(true);
+    else onClose();
+  };
 
   useEffect(() => {
     if (!form.eventDate) {
@@ -47,21 +55,40 @@ export default function InquiryModal({ onClose, onSaved }) {
     }
   };
 
+  if (confirmingDiscard) {
+    return (
+      <Modal labelledBy={discardTitleId} onRequestClose={() => setConfirmingDiscard(false)}>
+        <h2 className="modal-title" id={discardTitleId}>Discard this inquiry?</h2>
+        <p style={{ fontSize: 13.5, lineHeight: 1.6, color: 'var(--color-text)' }}>
+          What you've typed won't be saved.
+        </p>
+        <div className="modal-actions">
+          <button type="button" className="btn btn-secondary" onClick={() => setConfirmingDiscard(false)}>
+            Keep editing
+          </button>
+          <button type="button" className="btn btn-danger" onClick={onClose}>
+            Discard
+          </button>
+        </div>
+      </Modal>
+    );
+  }
+
   return (
-    <Modal labelledBy={titleId} onRequestClose={onClose}>
+    <Modal labelledBy={titleId} onRequestClose={requestClose}>
         <h2 className="modal-title" id={titleId}>Add inquiry</h2>
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Client Name</label>
-            <input className="form-input" placeholder="Client name" value={form.clientName} onChange={e => set('clientName', e.target.value)} required />
+            <label className="form-label" htmlFor="inquiry-client-name">Client Name</label>
+            <input id="inquiry-client-name" className="form-input" placeholder="Client name" value={form.clientName} onChange={e => set('clientName', e.target.value)} required />
           </div>
           <div className="form-group">
-            <label className="form-label">Contact Number</label>
-            <input className="form-input" placeholder="+63 9XX XXX XXXX" value={form.contact} onChange={e => set('contact', e.target.value)} />
+            <label className="form-label" htmlFor="inquiry-contact">Contact Number</label>
+            <input id="inquiry-contact" className="form-input" placeholder="+63 9XX XXX XXXX" value={form.contact} onChange={e => set('contact', e.target.value)} />
           </div>
           <div className="form-group">
-            <label className="form-label">Event Date</label>
-            <input className="form-input" type="date" value={form.eventDate} onChange={e => set('eventDate', e.target.value)} />
+            <label className="form-label" htmlFor="inquiry-event-date">Event Date</label>
+            <input id="inquiry-event-date" className="form-input" type="date" value={form.eventDate} onChange={e => set('eventDate', e.target.value)} />
             {availability?.checking && (
               <p style={{ fontSize: 11.5, color: 'var(--color-text-sub)', marginTop: 4 }}>Checking availability…</p>
             )}
@@ -79,14 +106,14 @@ export default function InquiryModal({ onClose, onSaved }) {
                   <span style={{ fontSize: 11.5, opacity: 0.85 }}>You can still log this as a backup lead — just flagging it for you.</span>
                 </div>
               ) : (
-                <p style={{ fontSize: 11.5, color: '#4a5d44', marginTop: 4 }}>✓ Date is available</p>
+                <p style={{ fontSize: 11.5, color: 'var(--chip-confirmed-fg)', marginTop: 4 }}>✓ Date is available</p>
               )
             )}
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="grid-2">
             <div className="form-group">
-              <label className="form-label">Event Type</label>
-              <select className="form-select" value={form.eventType} onChange={e => set('eventType', e.target.value)}>
+              <label className="form-label" htmlFor="inquiry-event-type">Event Type</label>
+              <select id="inquiry-event-type" className="form-select" value={form.eventType} onChange={e => set('eventType', e.target.value)}>
                 <option value="wedding">Wedding</option>
                 <option value="debut">Debut</option>
                 <option value="corporate">Corporate</option>
@@ -94,8 +121,8 @@ export default function InquiryModal({ onClose, onSaved }) {
               </select>
             </div>
             <div className="form-group">
-              <label className="form-label">Ceremony Type</label>
-              <select className="form-select" value={form.ceremony} onChange={e => set('ceremony', e.target.value)}>
+              <label className="form-label" htmlFor="inquiry-ceremony">Ceremony Type</label>
+              <select id="inquiry-ceremony" className="form-select" value={form.ceremony} onChange={e => set('ceremony', e.target.value)}>
                 <option value="church">Church</option>
                 <option value="garden">Garden</option>
                 <option value="civil">Civil</option>
@@ -103,8 +130,8 @@ export default function InquiryModal({ onClose, onSaved }) {
             </div>
           </div>
           <div className="form-group">
-            <label className="form-label">Venue Preference</label>
-            <input className="form-input" placeholder="Venue preference" value={form.venue} onChange={e => set('venue', e.target.value)} />
+            <label className="form-label" htmlFor="inquiry-venue">Venue Preference</label>
+            <input id="inquiry-venue" className="form-input" placeholder="Venue preference" value={form.venue} onChange={e => set('venue', e.target.value)} />
           </div>
           <div className="form-group" style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <input type="checkbox" id="notes-check" checked={form.notes} onChange={e => set('notes', e.target.checked)} />
@@ -117,8 +144,8 @@ export default function InquiryModal({ onClose, onSaved }) {
           </p>
           {error && <p style={{ color: 'var(--terracotta-text)', fontSize: 12 }}>{error}</p>}
           <div className="modal-actions">
-            <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
-            <button type="submit" className="btn btn-primary" disabled={saving}>
+            <button type="button" className="btn btn-secondary" onClick={requestClose}>Cancel</button>
+            <button type="submit" className="btn btn-primary" disabled={saving || !form.clientName.trim()}>
               {saving ? 'Saving…' : 'Save inquiry'}
             </button>
           </div>

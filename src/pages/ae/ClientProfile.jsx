@@ -3,7 +3,10 @@ import { useParams, useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
 import Card from '../../components/Card';
 import Badge from '../../components/Badge';
-import Toast from '../../components/Toast';
+import { useToast } from '../../hooks/useToast';
+import { DetailSkeleton } from '../../components/Skeleton';
+import ErrorPanel from '../../components/ErrorPanel';
+import ConfirmDialog from '../../components/ConfirmDialog';
 import SupplierManager from '../../components/SupplierManager';
 import { getCurrentUser } from '../../components/RequireAuth';
 import {
@@ -26,11 +29,12 @@ export default function ClientProfile() {
   const [payment, setPayment] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [toast, setToast] = useState(null);
+  const showToast = useToast();
 
   const [statusDraft, setStatusDraft] = useState('');
   const [savingStatus, setSavingStatus] = useState(false);
   const [statusError, setStatusError] = useState('');
+  const [confirmingStatus, setConfirmingStatus] = useState(false);
 
   const [editingDate, setEditingDate] = useState(false);
   const [dateDraft, setDateDraft] = useState('');
@@ -61,26 +65,27 @@ export default function ClientProfile() {
 
   useEffect(load, [id]);
 
-  const showToast = (message, tone = 'success') => {
-    setToast({ message, tone });
-    setTimeout(() => setToast(null), 4000);
-  };
-
   const isLocked = client?.status === 'confirmed';
 
-  const handleSaveStatus = async () => {
+  const requestSaveStatus = () => {
     if (statusDraft === client.status) return;
+    if (statusDraft === 'confirmed') { setConfirmingStatus(true); return; }
+    handleSaveStatus();
+  };
+
+  const handleSaveStatus = async () => {
     setStatusError('');
     setSavingStatus(true);
     try {
       const updated = await api.updateEventStatus(client._id, statusDraft, user?.name, user?.role);
       setClient(updated);
-      showToast(`Status updated to ${STATUS_OPTIONS.find(o => o.value === statusDraft)?.label ?? statusDraft}.`);
+      showToast(`Status updated to ${STATUS_OPTIONS.find(o => o.value === statusDraft)?.label ?? statusDraft}.`, 'success');
     } catch (err) {
       setStatusError(err.message || 'Could not update status');
       setStatusDraft(client.status);
     } finally {
       setSavingStatus(false);
+      setConfirmingStatus(false);
     }
   };
 
@@ -141,8 +146,8 @@ export default function ClientProfile() {
 
   return (
     <AppLayout role="ae">
-        {loading && <p style={{ color: 'var(--color-text-sub)' }}>Loading…</p>}
-        {error && <p style={{ color: 'var(--terracotta-text)' }}>{error}</p>}
+        {loading && <DetailSkeleton />}
+        {error && <ErrorPanel reason={error} onRetry={() => load()} />}
 
         {!loading && !error && client && (
           <>
@@ -245,7 +250,7 @@ export default function ClientProfile() {
                       {STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                     </select>
                     <button className="btn btn-primary" style={{ padding: '6px 14px', fontSize: 12.5 }}
-                      disabled={savingStatus || statusDraft === client.status} onClick={handleSaveStatus}>
+                      disabled={savingStatus || statusDraft === client.status} onClick={requestSaveStatus}>
                       {savingStatus ? 'Saving…' : 'Save'}
                     </button>
                   </div>
@@ -323,7 +328,16 @@ export default function ClientProfile() {
           </>
         )}
 
-        {toast && <Toast message={toast.message} tone={toast.tone} />}
+        {confirmingStatus && (
+          <ConfirmDialog
+            title="Confirm this booking?"
+            message="This locks the event date so it can't be double-booked. You won't be able to change the status or date from here afterward."
+            confirmLabel="Confirm booking"
+            busy={savingStatus}
+            onConfirm={handleSaveStatus}
+            onCancel={() => { setConfirmingStatus(false); setStatusDraft(client.status); }}
+          />
+        )}
     </AppLayout>
   );
 }

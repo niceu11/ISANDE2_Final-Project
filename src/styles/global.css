@@ -170,6 +170,19 @@
 .quick-note-status-saved  { color: var(--sage-text); }
 .quick-note-status-error  { color: var(--terracotta-text); }
 
+/* Two-column layout that drops to one column on narrow screens */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-lg);
+}
+
+@media (max-width: 900px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Stat cards row */
 .stats-grid {
   display: grid;
