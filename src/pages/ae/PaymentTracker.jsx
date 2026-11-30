@@ -115,7 +115,7 @@ export default function PaymentTracker() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 24 }}>
+            <div className="grid-2" style={{ marginBottom: 24 }}>
               <Card title="Downpayment" accent={data.downpayment.status === 'verified' ? 'sage' : 'terracotta'}>
                 <div style={{ fontSize: 36, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--navy)', marginBottom: 8 }}>
                   {formatCurrency(data.downpayment.amount)}
@@ -144,26 +144,28 @@ export default function PaymentTracker() {
             </div>
 
             <Card title="Payment History" accent="navy">
-              <table className="data-table" style={{ boxShadow: 'none', border: 'none' }}>
-                <thead>
-                  <tr>
-                    <th>Description</th>
-                    <th>Date</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.history.map((h, i) => (
-                    <tr key={i}>
-                      <td>{h.label}</td>
-                      <td>{formatDate(h.date)}</td>
-                      <td style={{ fontWeight: 600 }}>{formatCurrency(h.amount)}</td>
-                      <td><Badge variant={h.status} /></td>
+              <div className="table-wrap">
+                <table className="data-table" style={{ boxShadow: 'none', border: 'none' }}>
+                  <thead>
+                    <tr>
+                      <th>Description</th>
+                      <th>Date</th>
+                      <th>Amount</th>
+                      <th>Status</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {data.history.map((h, i) => (
+                      <tr key={i}>
+                        <td>{h.label}</td>
+                        <td>{formatDate(h.date)}</td>
+                        <td style={{ fontWeight: 600 }}>{formatCurrency(h.amount)}</td>
+                        <td><Badge variant={h.status} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </Card>
           </>
         )}

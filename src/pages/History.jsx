@@ -20,7 +20,7 @@ const ACTION_LABEL = {
 };
 
 const CATEGORY_OPTIONS = [
-  { value: 'all', label: 'Filter: All Activity' },
+  { value: 'all', label: 'All Activity' },
   { value: 'payment', label: 'Payments' },
   { value: 'event.status_changed', label: 'Status Changes' },
   { value: 'event.date_set', label: 'Date Changes' },
@@ -73,45 +73,56 @@ export default function History() {
       </div>
 
       <div className="filters-row">
-        <select className="filter-select" value={category} onChange={e => setCategory(e.target.value)}>
-          {CATEGORY_OPTIONS.map(opt => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
-          ))}
-        </select>
+        <div className="filter-field">
+          <label className="filter-field-label" htmlFor="history-category">Activity type</label>
+          <select id="history-category" className="filter-select" value={category} onChange={e => setCategory(e.target.value)}>
+            {CATEGORY_OPTIONS.map(opt => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
+        {category !== 'all' && (
+          <button type="button" className="filter-clear" onClick={() => setCategory('all')}>Clear filters</button>
+        )}
       </div>
 
       {loading && <TableSkeleton columns={5} rows={6} />}
       {error && <ErrorPanel reason={error} onRetry={() => load()} />}
 
       {!loading && !error && (
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Timestamp</th>
-              <th>Actor</th>
-              <th>Action</th>
-              <th>Client / Event</th>
-              <th>Detail</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map(log => (
-              <tr key={log._id}>
-                <td style={{ color: 'var(--color-text-sub)', whiteSpace: 'nowrap' }}>{formatTimestamp(log.createdAt)}</td>
-                <td style={{ fontWeight: 500 }}>
-                  {log.actorName || 'System'}
-                  {log.actorRole && <span style={{ color: 'var(--color-text-sub)', fontWeight: 400 }}> ({log.actorRole})</span>}
-                </td>
-                <td>{ACTION_LABEL[log.action] ?? log.action}</td>
-                <td>{log.entityLabel || '—'}</td>
-                <td style={{ color: 'var(--color-text-sub)' }}>{log.detail}</td>
-              </tr>
-            ))}
-            {filtered.length === 0 && (
-              <tr><td colSpan={5} style={{ textAlign: 'center', color: 'var(--color-text-sub)', padding: 32 }}>No activity recorded yet.</td></tr>
-            )}
-          </tbody>
-        </table>
+        <>
+          <p className="filter-count">Showing {filtered.length} of {logs.length} activity log entries</p>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Actor</th>
+                  <th>Action</th>
+                  <th>Client / Event</th>
+                  <th>Detail</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map(log => (
+                  <tr key={log._id}>
+                    <td style={{ color: 'var(--color-text-sub)', whiteSpace: 'nowrap' }}>{formatTimestamp(log.createdAt)}</td>
+                    <td style={{ fontWeight: 500 }}>
+                      {log.actorName || 'System'}
+                      {log.actorRole && <span style={{ color: 'var(--color-text-sub)', fontWeight: 400 }}> ({log.actorRole})</span>}
+                    </td>
+                    <td>{ACTION_LABEL[log.action] ?? log.action}</td>
+                    <td>{log.entityLabel || '—'}</td>
+                    <td style={{ color: 'var(--color-text-sub)' }}>{log.detail}</td>
+                  </tr>
+                ))}
+                {filtered.length === 0 && (
+                  <tr><td colSpan={5} className="table-empty"><span className="table-empty-text">No activity recorded yet.</span></td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </AppLayout>
   );

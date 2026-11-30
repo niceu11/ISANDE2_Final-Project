@@ -166,7 +166,7 @@ export default function ClientProfile() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 24 }}>
+            <div className="grid-2" style={{ marginBottom: 24 }}>
               {/* Contact info */}
               <Card title="Contact Information" accent="navy">
                 <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
@@ -239,7 +239,7 @@ export default function ClientProfile() {
               </Card>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 24 }}>
+            <div className="grid-2" style={{ marginBottom: 24 }}>
               {/* Booking status */}
               <Card title="Booking Status" subtitle={isLocked ? 'Confirmed — date is locked from further edits' : 'Update once the date is finalized'} accent="navy">
                 {isLocked ? (

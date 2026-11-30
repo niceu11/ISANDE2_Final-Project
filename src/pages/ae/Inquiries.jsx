@@ -12,6 +12,34 @@ import ErrorPanel from '../../components/ErrorPanel';
 
 const VALID_STATUSES = ['hot', 'warm', 'cold'];
 
+const DATE_FILTER_OPTIONS = [
+  { value: 'all', label: 'All Dates' },
+  { value: 'thisMonth', label: 'This Month' },
+  { value: 'nextMonth', label: 'Next Month' },
+  { value: 'thisYear', label: 'This Year' },
+  { value: 'past', label: 'Past' },
+  { value: 'noDate', label: 'No Date Yet' },
+];
+
+function matchesDateFilter(eventDate, filter) {
+  if (filter === 'all') return true;
+  if (filter === 'noDate') return !eventDate;
+  if (!eventDate) return false;
+  const d = new Date(eventDate);
+  const now = new Date();
+  if (filter === 'past') {
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return d < startOfToday;
+  }
+  if (filter === 'thisMonth') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+  if (filter === 'nextMonth') {
+    const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    return d.getFullYear() === next.getFullYear() && d.getMonth() === next.getMonth();
+  }
+  if (filter === 'thisYear') return d.getFullYear() === now.getFullYear();
+  return true;
+}
+
 export default function Inquiries() {
   const [searchParams] = useSearchParams();
   const statusFromUrl = searchParams.get('status');
@@ -79,7 +107,11 @@ export default function Inquiries() {
     }
   };
 
-  const filtered = events.filter(i => statusFilter === 'all' || i.status === statusFilter);
+  const filtered = events.filter(i =>
+    (statusFilter === 'all' || i.status === statusFilter) && matchesDateFilter(i.eventDate, dateFilter));
+
+  const hasActiveFilters = statusFilter !== 'all' || dateFilter !== 'all';
+  const clearFilters = () => { setStatusFilter('all'); setDateFilter('all'); };
 
   return (
     <AppLayout role="ae">
@@ -91,88 +123,110 @@ export default function Inquiries() {
         </div>
 
         <div className="filters-row">
-          <select className="filter-select" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-            <option value="all">Filter: All Statuses</option>
-            <option value="hot">Hot</option>
-            <option value="warm">Warm</option>
-            <option value="cold">Cold</option>
-          </select>
-          <select className="filter-select" value={dateFilter} onChange={e => setDateFilter(e.target.value)}>
-            <option value="all">Filter: All Dates</option>
-            <option value="thisMonth">This Month</option>
-            <option value="nextMonth">Next Month</option>
-            <option value="thisYear">This Year</option>
-          </select>
+          <div className="filter-field">
+            <label className="filter-field-label" htmlFor="inquiries-status">Status</label>
+            <select id="inquiries-status" className="filter-select" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+              <option value="all">All Statuses</option>
+              <option value="hot">Hot</option>
+              <option value="warm">Warm</option>
+              <option value="cold">Cold</option>
+            </select>
+          </div>
+          <div className="filter-field">
+            <label className="filter-field-label" htmlFor="inquiries-date">Event date</label>
+            <select id="inquiries-date" className="filter-select" value={dateFilter} onChange={e => setDateFilter(e.target.value)}>
+              {DATE_FILTER_OPTIONS.map(opt => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
+            </select>
+          </div>
+          {hasActiveFilters && (
+            <button type="button" className="filter-clear" onClick={clearFilters}>Clear filters</button>
+          )}
         </div>
 
         {loading && <TableSkeleton columns={7} rows={6} />}
         {error && <ErrorPanel reason={error} onRetry={() => load()} />}
 
         {!loading && !error && (
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Client Name</th>
-                <th>Event Date</th>
-                <th>Status</th>
-                <th>Last Activity</th>
-                <th>Follow-ups</th>
-                <th>Notes</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map(row => (
-                <tr key={row._id}>
-                  <td style={{ fontWeight: 500 }}>{row.clientName}</td>
-                  <td>
-                    {row.eventDate
-                      ? formatDate(row.eventDate)
-                      : <em title="No event date has been set yet" style={{ fontStyle: 'italic', fontSize: 12, color: 'var(--color-text-sub)' }}>No date yet</em>}
-                  </td>
-                  <td><Badge variant={row.status} /></td>
-                  <td style={{ color: 'var(--color-text-sub)' }}>{formatDate(row.lastActivityAt, { month: 'short', day: 'numeric' })}</td>
-                  <td>{row.followupsCompleted} of {row.followupsTotal}</td>
-                  <td>
-                    <div className="quick-note-field">
-                      <input
-                        className="form-input"
-                        style={{ padding: '5px 8px', fontSize: 12, minWidth: 140 }}
-                        placeholder="Add note..."
-                        value={row.quickNote ?? ''}
-                        onFocus={() => setEditingId(row._id)}
-                        onChange={e => setNote(row._id, e.target.value)}
-                        onKeyDown={e => { if (e.key === 'Enter') { saveNote(row._id, e.target.value); e.target.blur(); } }}
-                        onBlur={e => { saveNote(row._id, e.target.value); setEditingId(null); }}
-                        title="Press Enter or click away to save this note"
-                      />
-                      <span className={`quick-note-status quick-note-status-${noteStatus[row._id] ?? 'idle'}`}>
-                        {noteStatus[row._id] === 'saving' && 'Saving…'}
-                        {noteStatus[row._id] === 'saved' && '✓ Saved'}
-                        {noteStatus[row._id] === 'error' && '! Not saved'}
-                      </span>
-                    </div>
-                  </td>
-                  <td>
-                    <div style={{ display: 'flex', gap: 6 }}>
-                      <button className="btn btn-secondary" style={{ padding: '5px 12px', fontSize: 12 }}
-                        onClick={() => navigate(`/ae/clients/${row._id}`)}>
-                        View
-                      </button>
-                      <button className="btn btn-secondary" style={{ padding: '5px 12px', fontSize: 12 }}
-                        onClick={() => handleTextFollowUp(row)}
-                        title={`Send SMS to ${row.clientName} privately (not via Messenger/social)`}>
-                        SMS
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {filtered.length === 0 && (
-                <tr><td colSpan={7} style={{ textAlign: 'center', color: 'var(--color-text-sub)', padding: 32 }}>No inquiries found.</td></tr>
-              )}
-            </tbody>
-          </table>
+          <>
+            <p className="filter-count">Showing {filtered.length} of {events.length} inquiries</p>
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Client Name</th>
+                    <th>Event Date</th>
+                    <th>Status</th>
+                    <th>Last Activity</th>
+                    <th>Follow-ups</th>
+                    <th>Notes</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map(row => (
+                    <tr key={row._id}>
+                      <td style={{ fontWeight: 500 }}>{row.clientName}</td>
+                      <td>
+                        {row.eventDate
+                          ? formatDate(row.eventDate)
+                          : <em title="No event date has been set yet" style={{ fontStyle: 'italic', fontSize: 12, color: 'var(--color-text-sub)' }}>No date yet</em>}
+                      </td>
+                      <td><Badge variant={row.status} /></td>
+                      <td style={{ color: 'var(--color-text-sub)' }}>{formatDate(row.lastActivityAt, { month: 'short', day: 'numeric' })}</td>
+                      <td>{row.followupsCompleted} of {row.followupsTotal}</td>
+                      <td>
+                        <div className="quick-note-field">
+                          <input
+                            className="form-input"
+                            style={{ padding: '5px 8px', fontSize: 12, minWidth: 140 }}
+                            placeholder="Add note..."
+                            value={row.quickNote ?? ''}
+                            onFocus={() => setEditingId(row._id)}
+                            onChange={e => setNote(row._id, e.target.value)}
+                            onKeyDown={e => { if (e.key === 'Enter') { saveNote(row._id, e.target.value); e.target.blur(); } }}
+                            onBlur={e => { saveNote(row._id, e.target.value); setEditingId(null); }}
+                            title="Press Enter or click away to save this note"
+                          />
+                          <span className={`quick-note-status quick-note-status-${noteStatus[row._id] ?? 'idle'}`}>
+                            {noteStatus[row._id] === 'saving' && 'Saving…'}
+                            {noteStatus[row._id] === 'saved' && '✓ Saved'}
+                            {noteStatus[row._id] === 'error' && '! Not saved'}
+                          </span>
+                        </div>
+                      </td>
+                      <td>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <button className="btn btn-secondary btn-sm"
+                            onClick={() => navigate(`/ae/clients/${row._id}`)}>
+                            View
+                          </button>
+                          <button className="btn btn-secondary btn-sm"
+                            onClick={() => handleTextFollowUp(row)}
+                            title={`Send SMS to ${row.clientName} privately (not via Messenger/social)`}>
+                            SMS
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {filtered.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="table-empty">
+                        <div className="table-empty-text">
+                          {events.length === 0 ? 'No inquiries yet.' : 'No inquiries match these filters.'}
+                        </div>
+                        {events.length === 0
+                          ? <button type="button" className="btn btn-primary btn-sm" onClick={() => setShowModal(true)}>+ Add inquiry</button>
+                          : <button type="button" className="filter-clear" onClick={clearFilters}>Clear filters</button>}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         <div style={{ marginTop: 20, display: 'flex', gap: 24 }}>

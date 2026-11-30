@@ -82,7 +82,21 @@
   color: var(--white);
 }
 
-/* Tables */
+.btn {
+  min-height: 40px;
+}
+
+.btn-sm {
+  min-height: 32px;
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+/* Tables — the wrap lets wide tables scroll sideways instead of breaking layout on narrow screens */
+.table-wrap {
+  overflow-x: auto;
+}
+
 .data-table {
   width: 100%;
   border-collapse: collapse;
@@ -119,10 +133,24 @@
 /* Filters row */
 .filters-row {
   display: flex;
-  gap: var(--space-md);
-  margin-bottom: var(--space-lg);
-  align-items: center;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-md);
+  align-items: flex-end;
   flex-wrap: wrap;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filter-field-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-sub);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
 }
 
 .filter-select {
@@ -138,6 +166,35 @@
 }
 
 .filter-select:focus { outline: none; border-color: var(--gold); }
+
+.filter-clear {
+  background: none;
+  border: none;
+  color: var(--gold-text);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+.filter-clear:hover { color: var(--color-heading); }
+
+.filter-count {
+  font-size: 12px;
+  color: var(--color-text-sub);
+  margin-bottom: var(--space-md);
+}
+
+.table-empty {
+  text-align: center;
+  padding: 32px;
+}
+
+.table-empty-text {
+  color: var(--color-text-sub);
+  margin-bottom: 10px;
+}
 
 /* Inline quick-note save feedback */
 .quick-note-field {

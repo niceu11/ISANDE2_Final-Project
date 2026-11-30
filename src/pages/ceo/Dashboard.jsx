@@ -98,21 +98,23 @@ export default function CEODashboard() {
 
             {/* Confirmed bookings list */}
             <Card title="Confirmed Bookings" accent="sage" style={{ marginBottom: 24 }}>
-              <table className="data-table" style={{ boxShadow: 'none', border: 'none' }}>
-                <thead>
-                  <tr><th>Client</th><th>Event Date</th><th>Venue</th><th>Status</th></tr>
-                </thead>
-                <tbody>
-                  {confirmed.map((b) => (
-                    <tr key={b._id}>
-                      <td style={{ fontWeight: 500 }}>{b.clientName}</td>
-                      <td>{formatDate(b.eventDate)}</td>
-                      <td>{b.venue}</td>
-                      <td><Badge variant="confirmed" /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className="table-wrap">
+                <table className="data-table" style={{ boxShadow: 'none', border: 'none' }}>
+                  <thead>
+                    <tr><th>Client</th><th>Event Date</th><th>Venue</th><th>Status</th></tr>
+                  </thead>
+                  <tbody>
+                    {confirmed.map((b) => (
+                      <tr key={b._id}>
+                        <td style={{ fontWeight: 500 }}>{b.clientName}</td>
+                        <td>{formatDate(b.eventDate)}</td>
+                        <td>{b.venue}</td>
+                        <td><Badge variant="confirmed" /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </Card>
 
             <Card accent="gold">

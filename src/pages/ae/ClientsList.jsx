@@ -12,7 +12,7 @@ import { generateClientsPdf } from '../../pdf/generateClientsPdf';
 import { csvToClientRows, downloadClientImportTemplate } from '../../utils/csv';
 
 const STATUS_OPTIONS = [
-  { value: 'all', label: 'Filter: All Statuses' },
+  { value: 'all', label: 'All Statuses' },
   { value: 'confirmed', label: 'Confirmed — awaiting event day' },
   { value: 'pencil', label: 'Pencil-booked' },
   { value: 'hot', label: 'Hot' },
@@ -105,12 +105,18 @@ export default function ClientsList() {
       </div>
 
       <div className="filters-row">
-        <select className="filter-select" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-          {STATUS_OPTIONS.map(opt => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
-          ))}
-        </select>
-        <span style={{ fontSize: 11.5, color: 'var(--color-text-sub)' }}>
+        <div className="filter-field">
+          <label className="filter-field-label" htmlFor="clients-status">Status</label>
+          <select id="clients-status" className="filter-select" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+            {STATUS_OPTIONS.map(opt => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
+        {statusFilter !== 'all' && (
+          <button type="button" className="filter-clear" onClick={() => setStatusFilter('all')}>Clear filters</button>
+        )}
+        <span style={{ fontSize: 11.5, color: 'var(--color-text-sub)', marginLeft: 'auto' }}>
           Import expects: {['Client Name', 'Contact', 'Email', 'Event Date', 'Event Type', 'Venue', 'Guest Count', 'Status', 'Contract Status'].join(', ')} — download the template for the exact format.
         </span>
       </div>
@@ -119,45 +125,61 @@ export default function ClientsList() {
       {error && <ErrorPanel reason={error} onRetry={() => load()} />}
 
       {!loading && !error && (
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Client Name</th>
-              <th>Event Date</th>
-              <th>Status</th>
-              <th>Contract</th>
-              <th>Venue</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map(row => (
-              <tr key={row._id}>
-                <td style={{ fontWeight: 500 }}>{row.clientName}</td>
-                <td>{formatDate(row.eventDate)}</td>
-                <td><Badge variant={row.status} /></td>
-                <td>
-                  <Badge
-                    variant={row.contractStatus === 'signed' ? 'confirmed' : 'pending'}
-                    label={row.contractStatus === 'signed' ? 'Signed' : 'Pending'}
-                  />
-                </td>
-                <td style={{ color: 'var(--color-text-sub)' }}>
-                  {row.venue || <em title="No venue has been assigned to this event yet" style={{ fontStyle: 'italic', fontSize: 12 }}>Not yet assigned</em>}
-                </td>
-                <td>
-                  <button className="btn btn-secondary" style={{ padding: '5px 12px', fontSize: 12 }}
-                    onClick={() => navigate(`/ae/clients/${row._id}`)}>
-                    View
-                  </button>
-                </td>
-              </tr>
-            ))}
-            {filtered.length === 0 && (
-              <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--color-text-sub)', padding: 32 }}>No clients found.</td></tr>
-            )}
-          </tbody>
-        </table>
+        <>
+          <p className="filter-count">Showing {filtered.length} of {events.length} clients</p>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Client Name</th>
+                  <th>Event Date</th>
+                  <th>Status</th>
+                  <th>Contract</th>
+                  <th>Venue</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map(row => (
+                  <tr key={row._id}>
+                    <td style={{ fontWeight: 500 }}>{row.clientName}</td>
+                    <td>{formatDate(row.eventDate)}</td>
+                    <td><Badge variant={row.status} /></td>
+                    <td>
+                      <Badge
+                        variant={row.contractStatus === 'signed' ? 'confirmed' : 'pending'}
+                        label={row.contractStatus === 'signed' ? 'Signed' : 'Pending'}
+                      />
+                    </td>
+                    <td style={{ color: 'var(--color-text-sub)' }}>
+                      {row.venue || <em title="No venue has been assigned to this event yet" style={{ fontStyle: 'italic', fontSize: 12 }}>Not yet assigned</em>}
+                    </td>
+                    <td>
+                      <button className="btn btn-secondary btn-sm"
+                        onClick={() => navigate(`/ae/clients/${row._id}`)}>
+                        View
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {filtered.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="table-empty">
+                      <div className="table-empty-text">
+                        {events.length === 0 ? 'No clients yet.' : 'No clients match this filter.'}
+                      </div>
+                      {events.length === 0 && (
+                        <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/ae/inquiries')}>
+                          + Add inquiry
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </AppLayout>
   );
