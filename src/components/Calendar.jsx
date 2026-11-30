@@ -13,6 +13,9 @@ const NOTE_TYPES = [
   { value: 'announcement', label: 'Announcement' },
 ];
 
+const NOTE_TYPE_ICON = { note: '📝', deadline: '⏰', announcement: '📣' };
+const EVENT_STATUS_ICON = { confirmed: '✓', pencil: '✎' };
+
 export default function Calendar({ events = [], notes = [], onAddNote, role, focusDate }) {
   const navigate = useNavigate();
   const today = new Date();
@@ -139,6 +142,7 @@ export default function Calendar({ events = [], notes = [], onAddNote, role, foc
                   <div className="cal-chips">
                     {dayEvents.slice(0, 2).map((ev, j) => (
                       <span key={`c${j}`} className={`cal-chip cal-chip-${ev.status}`} title={ev.clientName}>
+                        <span className="cal-chip-icon" aria-hidden="true">{EVENT_STATUS_ICON[ev.status] ?? ''}</span>
                         {ev.clientName}
                       </span>
                     ))}
@@ -146,12 +150,21 @@ export default function Calendar({ events = [], notes = [], onAddNote, role, foc
                       <span className="cal-chip-more">+{dayEvents.length - 2} more</span>
                     )}
                   </div>
+                  {dayNotes.length > 0 && (
+                    <div className="cal-note-icons">
+                      {dayNotes.slice(0, 4).map((n, j) => (
+                        <span key={`ni${j}`} className={`cal-note-icon cal-note-icon-${n.type}`} title={n.text}>
+                          {NOTE_TYPE_ICON[n.type] ?? '•'}
+                        </span>
+                      ))}
+                      {dayNotes.length > 4 && (
+                        <span className="cal-note-icon-more">+{dayNotes.length - 4}</span>
+                      )}
+                    </div>
+                  )}
                   <div className="cal-dots">
                     {dayEvents.map((ev, j) => (
                       <span key={`e${j}`} className={`cal-dot cal-dot-${ev.status}`} />
-                    ))}
-                    {dayNotes.map((n, j) => (
-                      <span key={`n${j}`} className={`cal-dot cal-dot-${n.type}`} title={n.text} />
                     ))}
                   </div>
                 </>
@@ -162,10 +175,11 @@ export default function Calendar({ events = [], notes = [], onAddNote, role, foc
       </div>
 
       <div className="cal-legend">
-        <span className="cal-legend-item"><span className="cal-dot cal-dot-confirmed" />Confirmed</span>
-        <span className="cal-legend-item"><span className="cal-dot cal-dot-pencil" />Pencil Booking</span>
-        <span className="cal-legend-item"><span className="cal-dot cal-dot-deadline" />Deadline</span>
-        <span className="cal-legend-item"><span className="cal-dot cal-dot-announcement" />Announcement</span>
+        <span className="cal-legend-item"><span className="cal-legend-icon cal-legend-icon-confirmed" aria-hidden="true">✓</span>Confirmed</span>
+        <span className="cal-legend-item"><span className="cal-legend-icon cal-legend-icon-pencil" aria-hidden="true">✎</span>Pencil Booking</span>
+        <span className="cal-legend-item"><span className="cal-legend-icon cal-legend-icon-note" aria-hidden="true">📝</span>Note</span>
+        <span className="cal-legend-item"><span className="cal-legend-icon cal-legend-icon-deadline" aria-hidden="true">⏰</span>Deadline</span>
+        <span className="cal-legend-item"><span className="cal-legend-icon cal-legend-icon-announcement" aria-hidden="true">📣</span>Announcement</span>
       </div>
 
       {selectedDay && (
@@ -201,7 +215,9 @@ export default function Calendar({ events = [], notes = [], onAddNote, role, foc
               <div className="cal-day-notes">
                 {notesForSelected.map(n => (
                   <div key={n._id} className="cal-day-note">
-                    <span className={`cal-day-note-tag cal-day-note-tag-${n.type}`}>{n.type}</span>
+                    <span className={`cal-day-note-tag cal-day-note-tag-${n.type}`}>
+                      <span aria-hidden="true">{NOTE_TYPE_ICON[n.type] ?? '•'}</span> {n.type}
+                    </span>
                     <span className="cal-day-note-text">{n.text}</span>
                     {n.createdBy && <span className="cal-day-note-author">— {n.createdBy}</span>}
                   </div>
