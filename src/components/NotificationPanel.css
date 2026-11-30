@@ -283,9 +283,77 @@
   color: var(--color-text-sub);
 }
 
-/* Tablet and below: the panel would leave no room for main content, so it's dropped. */
+.notif-collapse-btn {
+  background: rgba(220,175,97,0.1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-sub);
+  width: 24px;
+  height: 24px;
+  font-size: 13px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.notif-collapse-btn:hover {
+  background: var(--gold);
+  color: var(--navy);
+  border-color: var(--gold);
+}
+
+/* Collapsed state: a slim bell rail so tables get the full width back */
+.notif-rail {
+  width: 52px;
+  flex-shrink: 0;
+  background: var(--color-surface);
+  border-left: 1px solid var(--color-border);
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: center;
+  padding-top: 24px;
+}
+
+.notif-rail-bell {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-sunken);
+  font-size: 17px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notif-rail-bell:hover {
+  border-color: var(--gold);
+}
+
+.notif-rail-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background: var(--terracotta);
+  color: var(--color-on-heading);
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Tablet and below: neither the full panel nor the rail leave room for main content. */
 @media (max-width: 1024px) {
-  .notif-panel {
+  .notif-panel,
+  .notif-rail {
     display: none;
   }
 }

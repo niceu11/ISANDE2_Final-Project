@@ -24,11 +24,28 @@ function destinationFor(item, role) {
   return '/calendar';
 }
 
+const COLLAPSE_KEY = 'soiree-notif-collapsed';
+
 export default function NotificationPanel() {
   const [items, setItems] = useState([]);
   const [pulse, setPulse] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(COLLAPSE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
   const navigate = useNavigate();
   const role = getCurrentUser()?.role;
+
+  const toggleCollapsed = () => {
+    setCollapsed(c => {
+      const next = !c;
+      try { localStorage.setItem(COLLAPSE_KEY, String(next)); } catch { /* storage unavailable */ }
+      return next;
+    });
+  };
 
   const load = () => {
     Promise.all([api.getEvents(), api.getCalendarNotes()])
@@ -51,6 +68,22 @@ export default function NotificationPanel() {
   const urgentCount = urgentItems.length;
   const firstUrgentDest = urgentItems.length ? destinationFor(urgentItems[0], role) : null;
 
+  if (collapsed) {
+    return (
+      <aside className="notif-rail">
+        <button
+          type="button"
+          className="notif-rail-bell"
+          onClick={toggleCollapsed}
+          title={`${items.length} notification${items.length === 1 ? '' : 's'} — click to expand`}
+        >
+          🔔
+          {items.length > 0 && <span className="notif-rail-count">{items.length}</span>}
+        </button>
+      </aside>
+    );
+  }
+
   return (
     <aside className="notif-panel">
       <div className="notif-panel-header">
@@ -58,9 +91,14 @@ export default function NotificationPanel() {
           <span className="notif-panel-eyebrow">Live overview</span>
           <h2 className="notif-panel-title">Notifications</h2>
         </div>
-        <div className={`notif-live ${pulse ? 'notif-live-pulse' : ''}`}>
-          <span className="notif-live-dot" />
-          Live
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div className={`notif-live ${pulse ? 'notif-live-pulse' : ''}`}>
+            <span className="notif-live-dot" />
+            Live
+          </div>
+          <button type="button" className="notif-collapse-btn" onClick={toggleCollapsed} title="Collapse notifications">
+            »
+          </button>
         </div>
       </div>
 
