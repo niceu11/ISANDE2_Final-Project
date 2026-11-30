@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AppLayout from '../components/AppLayout';
 import Card from '../components/Card';
 import Badge from '../components/Badge';
@@ -13,13 +13,35 @@ const STATUS_ORDER = ['hot', 'warm', 'cold', 'pencil', 'confirmed'];
 const STATUS_LABEL = { hot: 'Hot', warm: 'Warm', cold: 'Cold', pencil: 'Pencil', confirmed: 'Confirmed' };
 const TRANCHE_LABEL = { verified: 'Verified', pending: 'Pending', overdue: 'Overdue' };
 
+const SECTION_OPTIONS = [
+  { key: 'metrics', label: 'Key Metrics' },
+  { key: 'monthly', label: 'Bookings by Month' },
+  { key: 'tranches', label: 'Payment Tranche Status' },
+  { key: 'pipeline', label: 'Inquiry Pipeline' },
+];
+
+function formatMonthLabel(ym) {
+  return new Date(`${ym}-01`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+}
+
+function periodLabel(from, to) {
+  if (!from && !to) return 'All Time';
+  if (from && to) return from === to ? formatMonthLabel(from) : `${formatMonthLabel(from)} – ${formatMonthLabel(to)}`;
+  if (from) return `${formatMonthLabel(from)} onward`;
+  return `Through ${formatMonthLabel(to)}`;
+}
+
 export default function Reports() {
   const role = getCurrentUser()?.role ?? 'manager';
   const [allEvents, setAllEvents] = useState([]);
   const [allPayments, setAllPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [periodMonth, setPeriodMonth] = useState(''); // '' = all time, else 'YYYY-MM'
+  const [periodFrom, setPeriodFrom] = useState(''); // '' = unbounded, else 'YYYY-MM'
+  const [periodTo, setPeriodTo] = useState('');
+  const [showExportOptions, setShowExportOptions] = useState(false);
+  const [sections, setSections] = useState({ metrics: true, monthly: true, tranches: true, pipeline: true });
+  const exportBoxRef = useRef(null);
 
   const load = (silent = false) => {
     if (!silent) setLoading(true);
@@ -32,11 +54,39 @@ export default function Reports() {
   useEffect(load, []);
   usePolling(() => load(true));
 
+  useEffect(() => {
+    const onClickOutside = (e) => {
+      if (exportBoxRef.current && !exportBoxRef.current.contains(e.target)) setShowExportOptions(false);
+    };
+    document.addEventListener('mousedown', onClickOutside);
+    return () => document.removeEventListener('mousedown', onClickOutside);
+  }, []);
+
+  const hasRange = Boolean(periodFrom || periodTo);
+
   const inPeriod = (dateStr) => {
-    if (!periodMonth) return true;
+    if (!hasRange) return true;
     if (!dateStr) return false;
-    return new Date(dateStr).toISOString().slice(0, 7) === periodMonth;
+    const ym = new Date(dateStr).toISOString().slice(0, 7);
+    if (periodFrom && ym < periodFrom) return false;
+    if (periodTo && ym > periodTo) return false;
+    return true;
   };
+
+  const handleFromChange = (value) => {
+    setPeriodFrom(value);
+    if (value && periodTo && value > periodTo) setPeriodTo(value);
+  };
+
+  const handleToChange = (value) => {
+    setPeriodTo(value);
+    if (value && periodFrom && value < periodFrom) setPeriodFrom(value);
+  };
+
+  const clearRange = () => { setPeriodFrom(''); setPeriodTo(''); };
+
+  const toggleSection = (key) => setSections(s => ({ ...s, [key]: !s[key] }));
+  const anySectionSelected = Object.values(sections).some(Boolean);
 
   const events = allEvents.filter(e => inPeriod(e.eventDate));
   const payments = allPayments.filter(p => inPeriod(p.eventDate));
@@ -100,30 +150,66 @@ export default function Reports() {
       tranches,
       statusCounts,
       generatedBy: getCurrentUser()?.name,
+      periodLabel: periodLabel(periodFrom, periodTo),
+      sections,
     });
+    setShowExportOptions(false);
   };
 
   return (
     <AppLayout role={role}>
-        <div className="page-header">
+        <div className="page-header" style={{ flexWrap: 'wrap', gap: 16 }}>
           <div>
             <h1 className="page-title">Reports &amp; Analytics</h1>
             <p style={{ color: 'var(--color-text-sub)', fontSize: 13, marginTop: 4 }}>
-              {periodMonth
-                ? `Figures for ${new Date(`${periodMonth}-01`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} — ${events.length} tracked inquiries, ${payments.length} payment records.`
+              {hasRange
+                ? `Figures for ${periodLabel(periodFrom, periodTo)} — ${events.length} tracked inquiries, ${payments.length} payment records.`
                 : `Live figures across ${events.length} tracked inquiries and ${payments.length} active payment records.`}
             </p>
           </div>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <select className="filter-select" style={{ minWidth: 180 }} value={periodMonth} onChange={e => setPeriodMonth(e.target.value)}>
-              <option value="">All Time</option>
-              {monthOptions.map(m => (
-                <option key={m} value={m}>{new Date(`${m}-01`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</option>
-              ))}
-            </select>
-            <button className="btn btn-primary" onClick={handleExportPdf} disabled={loading || !!error}>
-              Download PDF Report
-            </button>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+            <div className="filter-field">
+              <label className="filter-field-label" htmlFor="reports-from">From</label>
+              <select id="reports-from" className="filter-select" style={{ minWidth: 150 }} value={periodFrom} onChange={e => handleFromChange(e.target.value)}>
+                <option value="">Earliest</option>
+                {monthOptions.map(m => <option key={m} value={m}>{formatMonthLabel(m)}</option>)}
+              </select>
+            </div>
+            <div className="filter-field">
+              <label className="filter-field-label" htmlFor="reports-to">To</label>
+              <select id="reports-to" className="filter-select" style={{ minWidth: 150 }} value={periodTo} onChange={e => handleToChange(e.target.value)}>
+                <option value="">Latest</option>
+                {monthOptions.map(m => <option key={m} value={m}>{formatMonthLabel(m)}</option>)}
+              </select>
+            </div>
+            {hasRange && (
+              <button type="button" className="filter-clear" onClick={clearRange}>Clear</button>
+            )}
+            <div className="export-options-wrap" ref={exportBoxRef}>
+              <button className="btn btn-primary" onClick={() => setShowExportOptions(s => !s)} disabled={loading || !!error}>
+                Download PDF Report
+              </button>
+              {showExportOptions && (
+                <div className="export-options-panel">
+                  <div className="export-options-title">Include in PDF</div>
+                  {SECTION_OPTIONS.map(opt => (
+                    <label key={opt.key} className="export-options-row">
+                      <input type="checkbox" checked={sections[opt.key]} onChange={() => toggleSection(opt.key)} />
+                      {opt.label}
+                    </label>
+                  ))}
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    style={{ width: '100%', justifyContent: 'center', marginTop: 10 }}
+                    disabled={!anySectionSelected}
+                    onClick={handleExportPdf}
+                  >
+                    Generate PDF
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -153,7 +239,7 @@ export default function Reports() {
               </Card>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 24, marginBottom: 24, alignItems: 'start' }}>
+            <div className="grid-2" style={{ marginBottom: 24, gridTemplateColumns: '1.3fr 1fr', alignItems: 'start' }}>
               {/* Bookings by month */}
               <Card title="Bookings by Month" subtitle="Confirmed + pencil bookings, by event date" accent="navy">
                 {monthEntries.length === 0 && <p style={{ color: 'var(--color-text-sub)', fontSize: 13 }}>No bookings yet.</p>}
