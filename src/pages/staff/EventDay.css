@@ -26,17 +26,18 @@
 }
 
 .event-day-date {
-  font-size: 13px;
-  color: var(--color-text-sub);
+  font-size: 15px;
+  color: var(--color-text);
 }
 
 .event-day-back {
   background: none;
   border: none;
-  color: var(--color-text-sub);
-  font-size: 13px;
+  color: var(--color-text);
+  font-size: 15px;
   cursor: pointer;
-  padding: 4px 0;
+  padding: 10px 0;
+  min-height: 44px;
 }
 
 .event-day-back:hover {
@@ -82,8 +83,8 @@
 }
 
 .event-hero-type {
-  font-size: 14px;
-  color: rgba(255,255,255,0.6);
+  font-size: 15px;
+  color: rgba(255,255,255,0.75);
   margin-bottom: 20px;
 }
 
@@ -91,8 +92,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
-  font-size: 13px;
-  color: rgba(255,255,255,0.8);
+  font-size: 15px;
+  color: rgba(255,255,255,0.92);
 }
 
 .event-hero-meta span {
@@ -132,7 +133,7 @@
 }
 
 .event-instructions-list li {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.6;
   padding-left: 16px;
   position: relative;
@@ -145,4 +146,91 @@
   left: 0;
   color: var(--gold-text);
   font-weight: 700;
+}
+
+/* Supplier list — not a table, so it stays usable on a phone at the venue */
+.supplier-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.supplier-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  min-height: 44px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.supplier-row-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.supplier-row-role {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.supplier-row-company {
+  font-size: 15px;
+  color: var(--color-text-sub);
+}
+
+.supplier-call-btn {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.supplier-call-btn-disabled {
+  color: var(--color-text-sub);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+@media (max-width: 600px) {
+  .event-day-bg {
+    padding: 20px 12px;
+  }
+
+  .event-day-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .event-hero-card {
+    padding: 24px 20px;
+  }
+
+  .event-hero-title {
+    font-size: 26px;
+  }
+
+  .supplier-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .supplier-call-btn {
+    width: 100%;
+  }
 }
