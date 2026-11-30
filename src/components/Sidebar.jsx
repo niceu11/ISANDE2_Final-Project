@@ -1,5 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import ShieldCrest from './ShieldCrest';
+import ThemeToggle from './ThemeToggle';
 import { getCurrentUser } from './RequireAuth';
 import {
   DashboardIcon, InquiriesIcon, CalendarIcon, ClientsIcon,
@@ -81,6 +82,7 @@ export default function Sidebar({ role }) {
       </nav>
 
       <div className="sidebar-footer">
+        <ThemeToggle className="sidebar-theme-toggle" />
         <div className="sidebar-user">
           <div className="sidebar-avatar">
             {user.name.charAt(0)}

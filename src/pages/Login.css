@@ -18,6 +18,14 @@
   pointer-events: none;
 }
 
+.login-theme-toggle {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 140px;
+  z-index: 1;
+}
+
 .login-card {
   background: var(--color-surface);
   border-radius: 16px;

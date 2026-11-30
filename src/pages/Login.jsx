@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ShieldCrest from '../components/ShieldCrest';
+import ThemeToggle from '../components/ThemeToggle';
 import { api } from '../api/client';
 import './Login.css';
 
@@ -59,6 +60,7 @@ export default function Login() {
 
   return (
     <div className="login-bg">
+      <ThemeToggle className="login-theme-toggle" />
       <ShieldCrest size={640} color="#ffffff" className="login-watermark" />
       <div className="login-card">
         <div className="login-logo">

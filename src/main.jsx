@@ -4,11 +4,14 @@ import './styles/tokens.css'
 import './styles/global.css'
 import App from './App.jsx'
 import { ToastProvider } from './components/Toast.jsx'
+import ThemeProvider from './components/ThemeProvider.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <ToastProvider>
-      <App />
-    </ToastProvider>
+    <ThemeProvider>
+      <ToastProvider>
+        <App />
+      </ToastProvider>
+    </ThemeProvider>
   </StrictMode>,
 )

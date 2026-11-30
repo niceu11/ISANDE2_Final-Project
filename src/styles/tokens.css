@@ -78,36 +78,35 @@
   --sidebar-width: 220px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg:             #0a1628;
-    --color-surface:        #111f36;
-    --color-surface-sunken: #0d1a2e;
-    --color-surface-hover:  #16263f;
-    --color-border:         #223253;
-    --color-text:           #e8e6e1;
-    --color-text-sub:       #93a0b8;
-    --color-heading:        var(--champagne);
-    --color-on-heading:     #ffffff;
-    --color-overlay:        rgba(0,0,0,0.65);
-    --color-dot-neutral:    #3f4e6b;
+/* Dark mode is an explicit choice (ThemeToggle), not tied to the OS setting */
+:root[data-theme="dark"] {
+  --color-bg:             #142341;
+  --color-surface:        #1b2f54;
+  --color-surface-sunken: #17294a;
+  --color-surface-hover:  #243a63;
+  --color-border:         #35497a;
+  --color-text:           #eceaf0;
+  --color-text-sub:       #a6b2cc;
+  --color-heading:        var(--champagne);
+  --color-on-heading:     #ffffff;
+  --color-overlay:        rgba(0,0,0,0.65);
+  --color-dot-neutral:    #4c5d88;
 
-    --chip-hot-bg:        rgba(185,105,74,0.24);
-    --chip-hot-fg:        #e8a287;
-    --chip-warm-bg:       rgba(220,175,97,0.2);
-    --chip-warm-fg:       #e3c17e;
-    --chip-cold-bg:       rgba(61,77,107,0.4);
-    --chip-cold-fg:       #a9bbdc;
-    --chip-confirmed-bg:  rgba(124,148,115,0.24);
-    --chip-confirmed-fg:  #aecaa1;
-    --chip-pencil-bg:     rgba(220,175,97,0.16);
-    --chip-pencil-fg:     var(--champagne);
-    --chip-overdue-bg:    rgba(185,105,74,0.32);
-    --chip-overdue-fg:    #f3bda5;
-    --chip-pending-bg:    rgba(255,255,255,0.06);
-    --chip-pending-fg:    #93a0b8;
-    --chip-pending-border: rgba(255,255,255,0.14);
-  }
+  --chip-hot-bg:        rgba(185,105,74,0.24);
+  --chip-hot-fg:        #e8a287;
+  --chip-warm-bg:       rgba(220,175,97,0.2);
+  --chip-warm-fg:       #e3c17e;
+  --chip-cold-bg:       rgba(61,77,107,0.4);
+  --chip-cold-fg:       #a9bbdc;
+  --chip-confirmed-bg:  rgba(124,148,115,0.24);
+  --chip-confirmed-fg:  #aecaa1;
+  --chip-pencil-bg:     rgba(220,175,97,0.16);
+  --chip-pencil-fg:     var(--champagne);
+  --chip-overdue-bg:    rgba(185,105,74,0.32);
+  --chip-overdue-fg:    #f3bda5;
+  --chip-pending-bg:    rgba(255,255,255,0.06);
+  --chip-pending-fg:    #93a0b8;
+  --chip-pending-border: rgba(255,255,255,0.14);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }

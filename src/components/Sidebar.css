@@ -101,6 +101,10 @@
   border-top: 1px solid rgba(255,255,255,0.08);
 }
 
+.sidebar-theme-toggle {
+  margin-bottom: 14px;
+}
+
 .sidebar-user {
   display: flex;
   align-items: center;
@@ -185,7 +189,8 @@
   .sidebar-link-label,
   .sidebar-user-name,
   .sidebar-user-title,
-  .sidebar-logout-label {
+  .sidebar-logout-label,
+  .sidebar-theme-toggle {
     display: none;
   }
 
