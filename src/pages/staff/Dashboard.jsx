@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
 import Card from '../../components/Card';
 import Badge from '../../components/Badge';
+import DashboardSkeleton from '../../components/Skeleton';
+import ErrorPanel from '../../components/ErrorPanel';
 import { getCurrentUser } from '../../components/RequireAuth';
 import { api, formatDate } from '../../api/client';
 import { usePolling } from '../../hooks/usePolling';
@@ -47,8 +49,8 @@ export default function StaffDashboard() {
           </div>
         </div>
 
-        {loading && <p style={{ color: 'var(--color-text-sub)' }}>Loading…</p>}
-        {error && <p style={{ color: 'var(--terracotta-text)' }}>{error}</p>}
+        {loading && <DashboardSkeleton statCount={0} showHero />}
+        {error && <ErrorPanel reason={error} onRetry={() => load()} />}
 
         {!loading && !error && (
           <>

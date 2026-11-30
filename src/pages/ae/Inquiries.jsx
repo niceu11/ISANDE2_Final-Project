@@ -6,6 +6,9 @@ import InquiryModal from './InquiryModal';
 import { api, formatDate, buildFollowUpMessage, openSmsComposer } from '../../api/client';
 import { usePolling } from '../../hooks/usePolling';
 import { getCurrentUser } from '../../components/RequireAuth';
+import { useToast } from '../../hooks/useToast';
+import { TableSkeleton } from '../../components/Skeleton';
+import ErrorPanel from '../../components/ErrorPanel';
 
 export default function Inquiries() {
   const [statusFilter, setStatusFilter] = useState('all');
@@ -17,6 +20,7 @@ export default function Inquiries() {
   const [error, setError] = useState('');
   const [noteStatus, setNoteStatus] = useState({});
   const navigate = useNavigate();
+  const showToast = useToast();
 
   const load = (silent = false) => {
     if (!silent) setLoading(true);
@@ -59,7 +63,7 @@ export default function Inquiries() {
   const user = getCurrentUser();
   const handleTextFollowUp = async (row) => {
     if (!row.contact) {
-      alert(`No phone number on file for ${row.clientName}.`);
+      showToast(`No phone number on file for ${row.clientName}.`, 'error');
       return;
     }
     openSmsComposer(row.contact, buildFollowUpMessage(row, user?.name));
@@ -97,8 +101,8 @@ export default function Inquiries() {
           </select>
         </div>
 
-        {loading && <p style={{ color: 'var(--color-text-sub)' }}>Loading…</p>}
-        {error && <p style={{ color: 'var(--terracotta-text)' }}>{error}</p>}
+        {loading && <TableSkeleton columns={7} rows={6} />}
+        {error && <ErrorPanel reason={error} onRetry={() => load()} />}
 
         {!loading && !error && (
           <table className="data-table">

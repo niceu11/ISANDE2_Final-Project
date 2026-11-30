@@ -296,6 +296,26 @@
   font-style: italic;
 }
 
+/* Page-load error, with a retry action */
+.error-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding: 14px 16px;
+  background: var(--chip-overdue-bg);
+  border: 1px solid rgba(185,105,74,0.25);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-lg);
+}
+
+.error-panel-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--chip-overdue-fg);
+}
+
 /* Empty state */
 .empty-state {
   text-align: center;

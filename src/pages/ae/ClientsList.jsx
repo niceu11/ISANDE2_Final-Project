@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
 import Badge from '../../components/Badge';
-import Toast from '../../components/Toast';
+import { useToast } from '../../hooks/useToast';
+import { TableSkeleton } from '../../components/Skeleton';
+import ErrorPanel from '../../components/ErrorPanel';
 import { api, formatDate } from '../../api/client';
 import { usePolling } from '../../hooks/usePolling';
 import { getCurrentUser } from '../../components/RequireAuth';
@@ -26,7 +28,7 @@ export default function ClientsList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [importing, setImporting] = useState(false);
-  const [toast, setToast] = useState(null);
+  const showToast = useToast();
 
   const load = (silent = false) => {
     if (!silent) setLoading(true);
@@ -38,11 +40,6 @@ export default function ClientsList() {
 
   useEffect(load, []);
   usePolling(() => load(true));
-
-  const showToast = (message, tone = 'success') => {
-    setToast({ message, tone });
-    setTimeout(() => setToast(null), 4000);
-  };
 
   const handleExportPdf = () => {
     generateClientsPdf(events, getCurrentUser()?.name);
@@ -118,8 +115,8 @@ export default function ClientsList() {
         </span>
       </div>
 
-      {loading && <p style={{ color: 'var(--color-text-sub)' }}>Loading…</p>}
-      {error && <p style={{ color: 'var(--terracotta-text)' }}>{error}</p>}
+      {loading && <TableSkeleton columns={6} rows={6} />}
+      {error && <ErrorPanel reason={error} onRetry={() => load()} />}
 
       {!loading && !error && (
         <table className="data-table">
@@ -162,8 +159,6 @@ export default function ClientsList() {
           </tbody>
         </table>
       )}
-
-      {toast && <Toast message={toast.message} tone={toast.tone} />}
     </AppLayout>
   );
 }

@@ -4,9 +4,11 @@ import Card from '../../components/Card';
 import Badge from '../../components/Badge';
 import InquiryModal from './InquiryModal';
 import DashboardSkeleton from '../../components/Skeleton';
+import ErrorPanel from '../../components/ErrorPanel';
 import { api, formatCurrency, formatDate, daysOverdue, buildFollowUpMessage, openSmsComposer } from '../../api/client';
 import { usePolling } from '../../hooks/usePolling';
 import { getCurrentUser } from '../../components/RequireAuth';
+import { useToast } from '../../hooks/useToast';
 
 function currentUserName() {
   return getCurrentUser()?.name?.split(' ').pop() ?? 'there';
@@ -18,6 +20,7 @@ export default function AEDashboard() {
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const showToast = useToast();
 
   const load = (silent = false) => {
     if (!silent) setLoading(true);
@@ -53,7 +56,7 @@ export default function AEDashboard() {
   const user = getCurrentUser();
   const handleTextFollowUp = async (event) => {
     if (!event.contact) {
-      alert(`No phone number on file for ${event.clientName}.`);
+      showToast(`No phone number on file for ${event.clientName}.`, 'error');
       return;
     }
     openSmsComposer(event.contact, buildFollowUpMessage(event, user?.name));
@@ -80,7 +83,7 @@ export default function AEDashboard() {
         </div>
 
         {loading && <DashboardSkeleton />}
-        {error && <p style={{ color: 'var(--terracotta-text)' }}>{error}</p>}
+        {error && <ErrorPanel reason={error} onRetry={() => load()} />}
 
         {!loading && !error && (
           <>

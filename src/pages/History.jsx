@@ -3,6 +3,8 @@ import AppLayout from '../components/AppLayout';
 import { getCurrentUser } from '../components/RequireAuth';
 import { api } from '../api/client';
 import { usePolling } from '../hooks/usePolling';
+import { TableSkeleton } from '../components/Skeleton';
+import ErrorPanel from '../components/ErrorPanel';
 
 const ACTION_LABEL = {
   'event.created': 'Inquiry Logged',
@@ -78,8 +80,8 @@ export default function History() {
         </select>
       </div>
 
-      {loading && <p style={{ color: 'var(--color-text-sub)' }}>Loading…</p>}
-      {error && <p style={{ color: 'var(--terracotta-text)' }}>{error}</p>}
+      {loading && <TableSkeleton columns={5} rows={6} />}
+      {error && <ErrorPanel reason={error} onRetry={() => load()} />}
 
       {!loading && !error && (
         <table className="data-table">

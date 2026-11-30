@@ -1,4 +1,5 @@
 import './Badge.css';
+import { STATUS_MEANING } from '../utils/status';
 
 const VARIANTS = {
   hot:       { label: 'Hot',       className: 'badge-hot' },
@@ -14,7 +15,7 @@ const VARIANTS = {
 export default function Badge({ variant, label }) {
   const cfg = VARIANTS[variant] ?? { label: variant, className: 'badge-pending' };
   return (
-    <span className={`badge ${cfg.className}`}>
+    <span className={`badge ${cfg.className}`} title={STATUS_MEANING[variant]}>
       {label ?? cfg.label}
     </span>
   );

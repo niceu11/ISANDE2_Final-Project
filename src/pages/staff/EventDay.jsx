@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { api, formatDate } from '../../api/client';
 import { ClockIcon, LocationIcon, GuestsIcon, CoordinatorIcon } from '../../components/icons/MetaIcons';
 import Badge from '../../components/Badge';
+import { DetailSkeleton } from '../../components/Skeleton';
+import ErrorPanel from '../../components/ErrorPanel';
 import './EventDay.css';
 
 export default function EventDay() {
@@ -11,15 +13,18 @@ export default function EventDay() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  const load = () => {
+    setLoading(true);
     api.getFeaturedEvent()
       .then(data => { setEvent(data); setError(''); })
       .catch(err => setError(err.message))
       .finally(() => setLoading(false));
-  }, []);
+  };
 
-  if (loading) return <div className="event-day-bg"><p style={{ padding: 40 }}>Loading…</p></div>;
-  if (error || !event) return <div className="event-day-bg"><p style={{ padding: 40, color: '#b3543a' }}>{error || 'No event found.'}</p></div>;
+  useEffect(load, []);
+
+  if (loading) return <div className="event-day-bg"><div style={{ padding: 40 }}><DetailSkeleton /></div></div>;
+  if (error || !event) return <div className="event-day-bg"><div style={{ padding: 40 }}><ErrorPanel reason={error || 'No event found'} onRetry={load} /></div></div>;
 
   return (
     <div className="event-day-bg">

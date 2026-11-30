@@ -18,6 +18,37 @@ export function SkeletonCard({ lines = 3 }) {
   );
 }
 
+export function TableSkeleton({ columns = 4, rows = 5 }) {
+  return (
+    <div className="skeleton-table">
+      <div className="skeleton-table-row skeleton-table-head">
+        {Array.from({ length: columns }).map((_, i) => (
+          <SkeletonBlock key={i} height={11} width="55%" />
+        ))}
+      </div>
+      {Array.from({ length: rows }).map((_, r) => (
+        <div key={r} className="skeleton-table-row">
+          {Array.from({ length: columns }).map((_, c) => (
+            <SkeletonBlock key={c} height={12} width={c === 0 ? '75%' : '45%'} />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function DetailSkeleton() {
+  return (
+    <div className="skeleton-dashboard">
+      <SkeletonBlock height={24} width="35%" />
+      <div className="skeleton-grid">
+        <SkeletonCard lines={4} />
+        <SkeletonCard lines={4} />
+      </div>
+    </div>
+  );
+}
+
 export default function DashboardSkeleton({ statCount = 3, showHero = false }) {
   return (
     <div className="skeleton-dashboard">

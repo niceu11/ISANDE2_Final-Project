@@ -1,10 +1,38 @@
+import { useCallback, useRef, useState } from 'react';
+import { ToastContext } from '../hooks/toastContext';
 import './Toast.css';
 
-export default function Toast({ message, tone = 'success' }) {
+export function ToastProvider({ children }) {
+  const [toasts, setToasts] = useState([]);
+  const nextId = useRef(0);
+
+  const dismiss = useCallback((id) => {
+    setToasts(list => list.filter(t => t.id !== id));
+  }, []);
+
+  const showToast = useCallback((message, tone = 'success') => {
+    const id = ++nextId.current;
+    setToasts(list => [...list, { id, message, tone }]);
+    setTimeout(() => dismiss(id), 4000);
+  }, [dismiss]);
+
   return (
-    <div className={`toast toast-${tone}`} role="status">
-      <span className="toast-icon">{tone === 'success' ? '✓' : '!'}</span>
-      {message}
-    </div>
+    <ToastContext.Provider value={showToast}>
+      {children}
+      <div className="toast-stack" aria-live="polite">
+        {toasts.map(t => (
+          <button
+            key={t.id}
+            type="button"
+            className={`toast toast-${t.tone}`}
+            role="status"
+            onClick={() => dismiss(t.id)}
+          >
+            <span className="toast-icon">{t.tone === 'success' ? '✓' : '!'}</span>
+            {t.message}
+          </button>
+        ))}
+      </div>
+    </ToastContext.Provider>
   );
 }

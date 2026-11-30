@@ -4,8 +4,9 @@ import Card from '../../components/Card';
 import Badge from '../../components/Badge';
 import Calendar from '../../components/Calendar';
 import DashboardSkeleton from '../../components/Skeleton';
+import ErrorPanel from '../../components/ErrorPanel';
 import ConfirmDialog from '../../components/ConfirmDialog';
-import Toast from '../../components/Toast';
+import { useToast } from '../../hooks/useToast';
 import { getCurrentUser } from '../../components/RequireAuth';
 import { api, formatCurrency, formatDate, daysOverdue } from '../../api/client';
 import { usePolling } from '../../hooks/usePolling';
@@ -23,7 +24,7 @@ export default function ManagerDashboard() {
   const [error, setError] = useState('');
   const [pendingVerify, setPendingVerify] = useState(null);
   const [verifying, setVerifying] = useState(false);
-  const [toast, setToast] = useState(null);
+  const showToast = useToast();
 
   const load = (silent = false) => {
     if (!silent) setLoading(true);
@@ -44,10 +45,9 @@ export default function ManagerDashboard() {
     try {
       await api.verifyPayment(pendingVerify.eventId, pendingVerify.field, user?.name, user?.role);
       load();
-      setToast(`Verified: ${pendingVerify.label} for ${pendingVerify.client} (${pendingVerify.amount})`);
-      setTimeout(() => setToast(null), 4000);
+      showToast(`Verified: ${pendingVerify.label} for ${pendingVerify.client} (${pendingVerify.amount})`, 'success');
     } catch (err) {
-      alert(err.message || 'Could not verify payment');
+      showToast(err.message || 'Could not verify payment', 'error');
     } finally {
       setVerifying(false);
       setPendingVerify(null);
@@ -111,7 +111,7 @@ export default function ManagerDashboard() {
         </div>
 
         {loading && <DashboardSkeleton statCount={0} showHero />}
-        {error && <p style={{ color: 'var(--terracotta-text)' }}>{error}</p>}
+        {error && <ErrorPanel reason={error} onRetry={() => load()} />}
 
         {!loading && !error && (
           <>
@@ -178,8 +178,6 @@ export default function ManagerDashboard() {
             onCancel={() => setPendingVerify(null)}
           />
         )}
-
-        {toast && <Toast message={toast} />}
     </AppLayout>
   );
 }

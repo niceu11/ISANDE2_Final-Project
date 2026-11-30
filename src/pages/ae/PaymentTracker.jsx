@@ -5,6 +5,9 @@ import Card from '../../components/Card';
 import Badge from '../../components/Badge';
 import { api, formatCurrency, formatDate } from '../../api/client';
 import { getCurrentUser } from '../../components/RequireAuth';
+import { useToast } from '../../hooks/useToast';
+import { DetailSkeleton } from '../../components/Skeleton';
+import ErrorPanel from '../../components/ErrorPanel';
 
 function TrancheProof({ tranche, field, uploading, onUpload }) {
   const inputRef = useRef(null);
@@ -62,6 +65,7 @@ export default function PaymentTracker() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState(null);
+  const showToast = useToast();
 
   const load = () => {
     setLoading(true);
@@ -80,8 +84,9 @@ export default function PaymentTracker() {
       const user = getCurrentUser();
       const updated = await api.uploadProof(data.eventId, field, fileName, user?.name, user?.role);
       setData(updated);
+      showToast('Proof of payment uploaded.', 'success');
     } catch (err) {
-      alert(err.message || 'Could not upload proof of payment');
+      showToast(err.message || 'Could not upload proof of payment', 'error');
     } finally {
       setUploading(null);
     }
@@ -89,8 +94,8 @@ export default function PaymentTracker() {
 
   return (
     <AppLayout role="ae">
-        {loading && <p style={{ color: 'var(--color-text-sub)' }}>Loading…</p>}
-        {error && <p style={{ color: 'var(--terracotta-text)' }}>{error}</p>}
+        {loading && <DetailSkeleton />}
+        {error && <ErrorPanel reason={error} onRetry={() => load()} />}
 
         {!loading && !error && data && (
           <>

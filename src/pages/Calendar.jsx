@@ -4,6 +4,8 @@ import AppLayout from '../components/AppLayout';
 import Calendar from '../components/Calendar';
 import Card from '../components/Card';
 import Badge from '../components/Badge';
+import { DetailSkeleton } from '../components/Skeleton';
+import ErrorPanel from '../components/ErrorPanel';
 import { getCurrentUser } from '../components/RequireAuth';
 import { api, formatDate } from '../api/client';
 import { usePolling } from '../hooks/usePolling';
@@ -64,8 +66,8 @@ export default function CalendarPage() {
           </div>
         </div>
 
-        {loading && <p style={{ color: 'var(--color-text-sub)' }}>Loading…</p>}
-        {error && <p style={{ color: 'var(--terracotta-text)' }}>{error}</p>}
+        {loading && <DetailSkeleton />}
+        {error && <ErrorPanel reason={error} onRetry={() => load()} />}
 
         {!loading && !error && (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 24, alignItems: 'start' }}>

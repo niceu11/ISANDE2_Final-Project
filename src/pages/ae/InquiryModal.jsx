@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { api } from '../../api/client';
 import { getCurrentUser } from '../../components/RequireAuth';
+import Modal from '../../components/Modal';
 
 export default function InquiryModal({ onClose, onSaved }) {
+  const titleId = useId();
   const [form, setForm] = useState({
     clientName: '', contact: '', eventDate: '',
     eventType: 'wedding', venue: '', ceremony: 'church', notes: false,
@@ -46,9 +48,8 @@ export default function InquiryModal({ onClose, onSaved }) {
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-box" onClick={e => e.stopPropagation()}>
-        <h2 className="modal-title">Add inquiry</h2>
+    <Modal labelledBy={titleId} onRequestClose={onClose}>
+        <h2 className="modal-title" id={titleId}>Add inquiry</h2>
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label className="form-label">Client Name</label>
@@ -122,7 +123,6 @@ export default function InquiryModal({ onClose, onSaved }) {
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 }
