@@ -1,7 +1,7 @@
 .notif-panel {
   width: 300px;
   flex-shrink: 0;
-  background: var(--white);
+  background: var(--color-surface);
   border-left: 1px solid var(--color-border);
   height: 100vh;
   position: sticky;
@@ -33,7 +33,7 @@
   font-family: var(--font-heading);
   font-size: 19px;
   font-weight: 600;
-  color: var(--navy);
+  color: var(--color-heading);
   letter-spacing: 0.1px;
 }
 
@@ -171,7 +171,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.7px;
-  color: var(--navy);
+  color: var(--color-heading);
 }
 
 .notif-section-count {
@@ -201,7 +201,7 @@
 }
 
 .notif-row:hover {
-  background: var(--off-white);
+  background: var(--color-surface-sunken);
 }
 
 .notif-row-clickable {

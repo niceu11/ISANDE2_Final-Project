@@ -22,14 +22,15 @@
 }
 
 .toast-success {
+  /* Fixed brand chrome, like the sidebar — stays navy in both themes */
   background: var(--navy);
-  color: var(--white);
+  color: var(--color-on-heading);
   border: 1px solid rgba(124,148,115,0.4);
 }
 
 .toast-error {
   background: var(--navy);
-  color: var(--white);
+  color: var(--color-on-heading);
   border: 1px solid rgba(185,105,74,0.4);
 }
 
@@ -38,7 +39,7 @@
   height: 18px;
   border-radius: 50%;
   background: var(--sage);
-  color: var(--white);
+  color: var(--color-on-heading);
   font-size: 11px;
   font-weight: 700;
   display: flex;

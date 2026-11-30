@@ -19,7 +19,7 @@
 }
 
 .login-card {
-  background: var(--white);
+  background: var(--color-surface);
   border-radius: 16px;
   padding: 48px 40px 36px;
   width: 100%;
@@ -37,7 +37,7 @@
   font-family: var(--font-heading);
   font-size: 28px;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--color-heading);
   margin-top: 12px;
   line-height: 1;
 }
@@ -77,8 +77,8 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  color: var(--terracotta-text);
-  background: rgba(185,105,74,0.08);
+  color: var(--chip-overdue-fg);
+  background: var(--chip-overdue-bg);
   border: 1px solid rgba(185,105,74,0.25);
   border-radius: var(--radius-md);
   padding: 9px 12px;
@@ -93,7 +93,7 @@
   height: 15px;
   border-radius: 50%;
   background: var(--terracotta);
-  color: var(--white);
+  color: var(--color-on-heading);
   font-size: 10px;
   font-weight: 700;
   display: flex;
@@ -115,7 +115,7 @@
   padding: 2px;
 }
 
-.login-help-link:hover { color: var(--navy); }
+.login-help-link:hover { color: var(--color-heading); }
 
 .login-help-text {
   text-align: center;
@@ -166,8 +166,8 @@
   padding: 6px 14px;
   border-radius: 16px;
   border: 1px solid var(--color-border);
-  background: var(--off-white);
-  color: var(--navy);
+  background: var(--color-surface-sunken);
+  color: var(--color-heading);
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 500;
@@ -189,6 +189,6 @@
 .login-footer {
   text-align: center;
   font-size: 11px;
-  color: #bbb;
+  color: var(--color-text-sub);
   margin-top: 24px;
 }

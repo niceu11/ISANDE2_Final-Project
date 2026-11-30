@@ -11,15 +11,15 @@
 }
 
 /* Lead pipeline: warm family carries urgency (terracotta = act now, gold = warm, muted navy = cooling off) */
-.badge-hot      { background: #f1e1db; color: #a25a3e; }
-.badge-warm     { background: #f7eedc; color: #8a6027; }
-.badge-cold     { background: #e6e9ed; color: #3d4d6b; }
+.badge-hot      { background: var(--chip-hot-bg); color: var(--chip-hot-fg); }
+.badge-warm     { background: var(--chip-warm-bg); color: var(--chip-warm-fg); }
+.badge-cold     { background: var(--chip-cold-bg); color: var(--chip-cold-fg); }
 
 /* Booking lifecycle: sage = settled/confirmed, champagne = provisional */
-.badge-confirmed { background: #e5eae3; color: #4a5d44; }
-.badge-pencil    { background: #f2e8d6; color: #00204a; }
+.badge-confirmed { background: var(--chip-confirmed-bg); color: var(--chip-confirmed-fg); }
+.badge-pencil    { background: var(--chip-pencil-bg); color: var(--chip-pencil-fg); }
 
 /* Payments: overdue reads louder than a routine hot lead - same family, more saturated */
-.badge-overdue  { background: #e9cfc5; color: #7a3f2a; font-weight: 700; }
-.badge-verified { background: #e5eae3; color: #4a5d44; }
-.badge-pending  { background: #f1efeb; color: #6b6560; border: 1px solid #ddd8d0; }
+.badge-overdue  { background: var(--chip-overdue-bg); color: var(--chip-overdue-fg); font-weight: 700; }
+.badge-verified { background: var(--chip-confirmed-bg); color: var(--chip-confirmed-fg); }
+.badge-pending  { background: var(--chip-pending-bg); color: var(--chip-pending-fg); border: 1px solid var(--chip-pending-border); }

@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap');
 
 :root {
-  /* Colors */
+  /* Brand palette — fixed, does not change with light/dark mode */
   --navy:       #00204a;
   --sage:       #7c9473;
   --champagne:  #e8d5b5;
@@ -17,16 +17,41 @@
   --sage-text: #4a5d44;
   --terracotta-text: #a25a3e;
 
-  /* Semantic */
-  --color-bg:        var(--off-white);
-  --color-surface:   var(--white);
+  /* Semantic surfaces/text — these are the ones that flip under dark mode below */
+  --color-bg:             var(--off-white);
+  --color-surface:        var(--white);
+  --color-surface-sunken: #faf9f7;
+  --color-surface-hover:  #faf5ea;
+  --color-border:         #ddd8d0;
+  --color-text:           #1a1a1a;
+  --color-text-sub:       #6b6560;
+  --color-heading:        var(--navy);
+  --color-on-heading:     #ffffff;
+  --color-focus:          var(--gold);
+  --color-overlay:        rgba(0,0,0,0.45);
+  --color-dot-neutral:    #cccccc;
+
   --color-primary:   var(--navy);
   --color-accent:    var(--gold);
   --color-success:   var(--sage);
   --color-warning:   var(--terracotta);
-  --color-border:    #ddd8d0;
-  --color-text:      #1a1a1a;
-  --color-text-sub:  #6b6560;
+
+  /* Status chip bg/fg pairs (Badge, legend dots, status-tinted panels) */
+  --chip-hot-bg:        #f1e1db;
+  --chip-hot-fg:        #a25a3e;
+  --chip-warm-bg:       #f7eedc;
+  --chip-warm-fg:       #8a6027;
+  --chip-cold-bg:       #e6e9ed;
+  --chip-cold-fg:       #3d4d6b;
+  --chip-confirmed-bg:  #e5eae3;
+  --chip-confirmed-fg:  #4a5d44;
+  --chip-pencil-bg:     #f2e8d6;
+  --chip-pencil-fg:     #00204a;
+  --chip-overdue-bg:    #e9cfc5;
+  --chip-overdue-fg:    #7a3f2a;
+  --chip-pending-bg:    #f1efeb;
+  --chip-pending-fg:    #6b6560;
+  --chip-pending-border: #ddd8d0;
 
   /* Typography */
   --font-heading: 'Playfair Display', Georgia, serif;
@@ -53,6 +78,38 @@
   --sidebar-width: 220px;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg:             #0a1628;
+    --color-surface:        #111f36;
+    --color-surface-sunken: #0d1a2e;
+    --color-surface-hover:  #16263f;
+    --color-border:         #223253;
+    --color-text:           #e8e6e1;
+    --color-text-sub:       #93a0b8;
+    --color-heading:        var(--champagne);
+    --color-on-heading:     #ffffff;
+    --color-overlay:        rgba(0,0,0,0.65);
+    --color-dot-neutral:    #3f4e6b;
+
+    --chip-hot-bg:        rgba(185,105,74,0.24);
+    --chip-hot-fg:        #e8a287;
+    --chip-warm-bg:       rgba(220,175,97,0.2);
+    --chip-warm-fg:       #e3c17e;
+    --chip-cold-bg:       rgba(61,77,107,0.4);
+    --chip-cold-fg:       #a9bbdc;
+    --chip-confirmed-bg:  rgba(124,148,115,0.24);
+    --chip-confirmed-fg:  #aecaa1;
+    --chip-pencil-bg:     rgba(220,175,97,0.16);
+    --chip-pencil-fg:     var(--champagne);
+    --chip-overdue-bg:    rgba(185,105,74,0.32);
+    --chip-overdue-fg:    #f3bda5;
+    --chip-pending-bg:    rgba(255,255,255,0.06);
+    --chip-pending-fg:    #93a0b8;
+    --chip-pending-border: rgba(255,255,255,0.14);
+  }
+}
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
@@ -65,3 +122,17 @@ body {
 }
 
 h1, h2, h3 { font-family: var(--font-heading); }
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

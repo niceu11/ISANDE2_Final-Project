@@ -1,5 +1,5 @@
 .skeleton-block {
-  background: linear-gradient(90deg, #e8e5df 25%, #f1efeb 37%, #e8e5df 63%);
+  background: linear-gradient(90deg, var(--color-border) 25%, var(--color-surface-sunken) 37%, var(--color-border) 63%);
   background-size: 400% 100%;
   animation: skeleton-shimmer 1.4s ease infinite;
 }
@@ -29,7 +29,7 @@
 }
 
 .skeleton-card {
-  background: var(--white);
+  background: var(--color-surface);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
   padding: var(--space-lg);
