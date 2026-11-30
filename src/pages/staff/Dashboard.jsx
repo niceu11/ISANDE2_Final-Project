@@ -62,7 +62,7 @@ export default function StaffDashboard() {
               <Card title="Today's Featured Event" accent="navy" className="staff-hero-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
                   <div>
-                    <div style={{ fontSize: 22, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--navy)' }}>{featured.clientName}</div>
+                    <div style={{ fontSize: 22, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--color-heading)' }}>{featured.clientName}</div>
                     <div style={{ fontSize: 13, color: 'var(--color-text-sub)', marginTop: 4 }}>
                       {featured.eventType} · {formatDate(featured.eventDate)} · {featured.venue}
                     </div>
@@ -72,7 +72,7 @@ export default function StaffDashboard() {
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: 12, color: 'var(--color-text-sub)' }}>Suppliers confirmed</div>
-                    <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--navy)' }}>{confirmedSuppliers} / {totalSuppliers}</div>
+                    <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--color-heading)' }}>{confirmedSuppliers} / {totalSuppliers}</div>
                     <button className="btn btn-primary" style={{ marginTop: 10, fontSize: 12 }} onClick={() => navigate('/staff/event-day')}>
                       Open Event Day View
                     </button>

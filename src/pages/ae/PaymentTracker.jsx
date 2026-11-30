@@ -110,14 +110,14 @@ export default function PaymentTracker() {
                   {data.clientName} · {formatDate(data.eventDate)} · Total: <strong>{formatCurrency(data.totalAmount)}</strong>
                 </p>
               </div>
-              <div style={{ fontSize: 12, color: 'var(--color-text-sub)', background: 'var(--champagne)', padding: '6px 14px', borderRadius: 20 }}>
+              <div style={{ fontSize: 12, color: 'var(--chip-pending-fg)', background: 'var(--chip-pending-bg)', padding: '6px 14px', borderRadius: 20 }}>
                 AE — Verification requires a Manager
               </div>
             </div>
 
             <div className="grid-2" style={{ marginBottom: 24 }}>
               <Card title="Downpayment" accent={data.downpayment.status === 'verified' ? 'sage' : 'terracotta'}>
-                <div style={{ fontSize: 36, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--navy)', marginBottom: 8 }}>
+                <div style={{ fontSize: 36, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--color-heading)', marginBottom: 8 }}>
                   {formatCurrency(data.downpayment.amount)}
                 </div>
                 <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
@@ -130,7 +130,7 @@ export default function PaymentTracker() {
               </Card>
 
               <Card title="Remaining Balance" accent={data.balance.status === 'overdue' ? 'terracotta' : 'gold'}>
-                <div style={{ fontSize: 36, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--navy)', marginBottom: 8 }}>
+                <div style={{ fontSize: 36, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--color-heading)', marginBottom: 8 }}>
                   {formatCurrency(data.balance.amount)}
                 </div>
                 <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>

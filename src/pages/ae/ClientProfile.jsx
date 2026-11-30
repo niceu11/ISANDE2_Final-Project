@@ -288,7 +288,7 @@ export default function ClientProfile() {
                   {followUpNotes.map((n, i) => (
                     <div key={i} style={{ paddingBottom: 10, borderBottom: i < followUpNotes.length - 1 ? '1px solid var(--color-border)' : 'none' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--navy)' }}>{n.author}</span>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-heading)' }}>{n.author}</span>
                         <span style={{ fontSize: 11, color: 'var(--color-text-sub)' }}>{formatDate(n.date)}</span>
                       </div>
                       <p style={{ fontSize: 12.5, marginTop: 2 }}>{n.text}</p>
@@ -317,7 +317,7 @@ export default function ClientProfile() {
                 {client.notes.map((note, i) => (
                   <div key={i} style={{ paddingBottom: 16, borderBottom: i < client.notes.length - 1 ? '1px solid var(--color-border)' : 'none' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--navy)' }}>{note.author}</span>
+                      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-heading)' }}>{note.author}</span>
                       <span style={{ fontSize: 11, color: 'var(--color-text-sub)' }}>{formatDate(note.date)}</span>
                     </div>
                     <p style={{ fontSize: 13, lineHeight: 1.6 }}>{note.text}</p>

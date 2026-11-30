@@ -84,7 +84,7 @@ export default function CEODashboard() {
             <div className="stats-grid" style={{ marginBottom: 28 }}>
               {stats.map(s => (
                 <Card key={s.label} accent={s.accent}>
-                  <div style={{ fontSize: 40, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--navy)' }}>{s.value}</div>
+                  <div style={{ fontSize: 40, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--color-heading)' }}>{s.value}</div>
                   <div style={{ fontSize: 13, color: 'var(--color-text-sub)', marginTop: 4 }}>{s.label}</div>
                 </Card>
               ))}
@@ -120,7 +120,7 @@ export default function CEODashboard() {
             <Card accent="gold">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--navy)' }}>Revenue, conversion rate, and full pipeline breakdown</div>
+                  <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--color-heading)' }}>Revenue, conversion rate, and full pipeline breakdown</div>
                   <div style={{ fontSize: 12, color: 'var(--color-text-sub)', marginTop: 2 }}>Live figures across every tracked inquiry and payment.</div>
                 </div>
                 <button className="btn btn-primary" onClick={() => navigate('/reports')}>

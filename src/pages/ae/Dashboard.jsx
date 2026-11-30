@@ -173,7 +173,7 @@ export default function AEDashboard() {
                   title={`View ${status} leads in Inquiries`}
                 >
                   <Card accent={status === 'hot' ? 'terracotta' : status === 'warm' ? 'gold' : 'navy'}>
-                    <div style={{ fontSize: 32, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--navy)' }}>{count}</div>
+                    <div style={{ fontSize: 32, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--color-heading)' }}>{count}</div>
                     <Badge variant={status} />
                     <div style={{ fontSize: 11, color: 'var(--color-text-sub)', marginTop: 4 }}>leads</div>
                   </Card>

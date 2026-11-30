@@ -136,20 +136,20 @@ export default function Reports() {
             <div className="stats-grid" style={{ marginBottom: 28 }}>
               <Card accent="sage">
                 <div style={{ fontSize: 13, color: 'var(--color-text-sub)', marginBottom: 6 }}>Total Revenue (Verified)</div>
-                <div style={{ fontSize: 30, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--navy)' }}>{formatCurrency(totalRevenue)}</div>
+                <div style={{ fontSize: 30, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--color-heading)' }}>{formatCurrency(totalRevenue)}</div>
               </Card>
               <Card accent="terracotta">
                 <div style={{ fontSize: 13, color: 'var(--color-text-sub)', marginBottom: 6 }}>Outstanding Balance</div>
-                <div style={{ fontSize: 30, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--navy)' }}>{formatCurrency(totalOutstanding)}</div>
+                <div style={{ fontSize: 30, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--color-heading)' }}>{formatCurrency(totalOutstanding)}</div>
               </Card>
               <Card accent="gold">
                 <div style={{ fontSize: 13, color: 'var(--color-text-sub)', marginBottom: 6 }}>Conversion Rate</div>
-                <div style={{ fontSize: 30, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--navy)' }}>{conversionRate}%</div>
+                <div style={{ fontSize: 30, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--color-heading)' }}>{conversionRate}%</div>
                 <div style={{ fontSize: 11, color: 'var(--color-text-sub)' }}>{confirmedCount} confirmed ÷ {events.length} total</div>
               </Card>
               <Card accent="navy">
                 <div style={{ fontSize: 13, color: 'var(--color-text-sub)', marginBottom: 6 }}>Avg. Booking Value</div>
-                <div style={{ fontSize: 30, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--navy)' }}>{formatCurrency(avgBookingValue)}</div>
+                <div style={{ fontSize: 30, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--color-heading)' }}>{formatCurrency(avgBookingValue)}</div>
               </Card>
             </div>
 
@@ -161,13 +161,13 @@ export default function Reports() {
                   <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16, height: 160, paddingTop: 8 }}>
                     {monthEntries.map(([month, count]) => (
                       <div key={month} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1 }}>
-                        <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--navy)', marginBottom: 4 }}>{count}</div>
+                        <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-heading)', marginBottom: 4 }}>{count}</div>
                         <div
                           style={{
                             width: '100%',
                             maxWidth: 36,
                             height: `${(count / maxMonthCount) * 110 + 6}px`,
-                            background: 'var(--navy)',
+                            background: 'var(--gold)',
                             borderRadius: '4px 4px 2px 2px',
                           }}
                         />
@@ -197,7 +197,7 @@ export default function Reports() {
               <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(5, 1fr)' }}>
                 {STATUS_ORDER.map(status => (
                   <div key={status} style={{ textAlign: 'center', padding: '12px 0' }}>
-                    <div style={{ fontSize: 26, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--navy)' }}>{statusCounts[status]}</div>
+                    <div style={{ fontSize: 26, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--color-heading)' }}>{statusCounts[status]}</div>
                     <Badge variant={status} label={STATUS_LABEL[status]} />
                   </div>
                 ))}

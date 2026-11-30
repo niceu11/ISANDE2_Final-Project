@@ -127,7 +127,7 @@ export default function SupplierManager({ event, onUpdated }) {
       </div>
 
       {addingSupplier ? (
-        <form onSubmit={handleAddSupplier} style={{ marginTop: 14, padding: 12, background: 'var(--off-white)', borderRadius: 'var(--radius-md)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <form onSubmit={handleAddSupplier} style={{ marginTop: 14, padding: 12, background: 'var(--color-surface-sunken)', borderRadius: 'var(--radius-md)', display: 'flex', flexDirection: 'column', gap: 8 }}>
           <select className="form-select" value={newSupplier.role} onChange={e => setNewSupplier(s => ({ ...s, role: e.target.value }))} required>
             <option value="" disabled>Select category</option>
             {CATEGORY_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}
