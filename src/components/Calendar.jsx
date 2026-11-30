@@ -13,10 +13,6 @@ const NOTE_TYPES = [
   { value: 'announcement', label: 'Announcement' },
 ];
 
-function sameDate(a, b) {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-}
-
 export default function Calendar({ events = [], notes = [], onAddNote, role, focusDate }) {
   const navigate = useNavigate();
   const today = new Date();
@@ -140,6 +136,16 @@ export default function Calendar({ events = [], notes = [], onAddNote, role, foc
               {day && (
                 <>
                   <span className="cal-day-num">{day}</span>
+                  <div className="cal-chips">
+                    {dayEvents.slice(0, 2).map((ev, j) => (
+                      <span key={`c${j}`} className={`cal-chip cal-chip-${ev.status}`} title={ev.clientName}>
+                        {ev.clientName}
+                      </span>
+                    ))}
+                    {dayEvents.length > 2 && (
+                      <span className="cal-chip-more">+{dayEvents.length - 2} more</span>
+                    )}
+                  </div>
                   <div className="cal-dots">
                     {dayEvents.map((ev, j) => (
                       <span key={`e${j}`} className={`cal-dot cal-dot-${ev.status}`} />

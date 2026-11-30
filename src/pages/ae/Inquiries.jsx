@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
 import Badge from '../../components/Badge';
 import InquiryModal from './InquiryModal';
@@ -10,8 +10,12 @@ import { useToast } from '../../hooks/useToast';
 import { TableSkeleton } from '../../components/Skeleton';
 import ErrorPanel from '../../components/ErrorPanel';
 
+const VALID_STATUSES = ['hot', 'warm', 'cold'];
+
 export default function Inquiries() {
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [searchParams] = useSearchParams();
+  const statusFromUrl = searchParams.get('status');
+  const [statusFilter, setStatusFilter] = useState(VALID_STATUSES.includes(statusFromUrl) ? statusFromUrl : 'all');
   const [dateFilter, setDateFilter]     = useState('all');
   const [showModal, setShowModal]       = useState(false);
   const [events, setEvents] = useState([]);

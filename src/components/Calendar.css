@@ -116,7 +116,7 @@
 }
 
 .cal-dots {
-  display: flex;
+  display: none;
   gap: 3px;
   flex-wrap: wrap;
   margin-top: 4px;

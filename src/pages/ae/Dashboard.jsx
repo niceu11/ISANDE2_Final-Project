@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
 import Card from '../../components/Card';
 import Badge from '../../components/Badge';
@@ -9,12 +10,16 @@ import { api, formatCurrency, formatDate, daysOverdue, buildFollowUpMessage, ope
 import { usePolling } from '../../hooks/usePolling';
 import { getCurrentUser } from '../../components/RequireAuth';
 import { useToast } from '../../hooks/useToast';
+import { timeOfDayGreeting } from '../../utils/greeting';
 
 function currentUserName() {
   return getCurrentUser()?.name?.split(' ').pop() ?? 'there';
 }
 
+const STATUS_RANK = { hot: 0, warm: 1, cold: 2 };
+
 export default function AEDashboard() {
+  const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
   const [events, setEvents] = useState([]);
   const [payments, setPayments] = useState([]);
@@ -38,20 +43,35 @@ export default function AEDashboard() {
 
   const followups = events
     .filter(e => ['hot', 'warm'].includes(e.status) && e.followupsCompleted < e.followupsTotal)
-    .slice(0, 3);
+    .sort((a, b) => STATUS_RANK[a.status] - STATUS_RANK[b.status])
+    .slice(0, 5);
+
+  const in7Days = new Date();
+  in7Days.setDate(in7Days.getDate() + 7);
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
 
   const upcoming = events
-    .filter(e => ['confirmed', 'pencil'].includes(e.status))
-    .slice(0, 3);
+    .filter(e => ['confirmed', 'pencil'].includes(e.status) && e.eventDate
+      && new Date(e.eventDate) >= startOfToday && new Date(e.eventDate) <= in7Days)
+    .sort((a, b) => new Date(a.eventDate) - new Date(b.eventDate));
 
   const overdue = [];
   payments.forEach(p => {
     ['downpayment', 'balance'].forEach(field => {
       if (p[field]?.status === 'overdue') {
-        overdue.push({ client: p.clientName, amount: formatCurrency(p[field].amount), daysOverdue: daysOverdue(p[field].dueDate) });
+        overdue.push({
+          eventId: p.eventId,
+          client: p.clientName,
+          amount: formatCurrency(p[field].amount),
+          daysOverdue: daysOverdue(p[field].dueDate),
+        });
       }
     });
   });
+  overdue.sort((a, b) => b.daysOverdue - a.daysOverdue);
+
+  const needsAttention = overdue.length + followups.length;
 
   const user = getCurrentUser();
   const handleTextFollowUp = async (event) => {
@@ -72,9 +92,11 @@ export default function AEDashboard() {
     <AppLayout role="ae">
         <div className="page-header">
           <div>
-            <h1 className="page-title">Good morning, {currentUserName()}.</h1>
+            <h1 className="page-title">{timeOfDayGreeting()}, {currentUserName()}.</h1>
             <p style={{ color: 'var(--color-text-sub)', fontSize: 13, marginTop: 4 }}>
-              Here's your overview for today — {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+              {needsAttention > 0
+                ? `${needsAttention} thing${needsAttention === 1 ? '' : 's'} need${needsAttention === 1 ? 's' : ''} your attention today.`
+                : "Nothing urgent today — you're caught up."}
             </p>
           </div>
           <button className="btn btn-primary" onClick={() => setShowModal(true)}>
@@ -87,20 +109,36 @@ export default function AEDashboard() {
 
         {!loading && !error && (
           <>
-            {/* Lead counts */}
-            <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', maxWidth: 480, marginBottom: 28 }}>
-              {Object.entries(leadCounts).map(([status, count]) => (
-                <Card key={status} accent={status === 'hot' ? 'terracotta' : status === 'warm' ? 'gold' : 'navy'}>
-                  <div style={{ fontSize: 32, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--navy)' }}>{count}</div>
-                  <Badge variant={status} />
-                  <div style={{ fontSize: 11, color: 'var(--color-text-sub)', marginTop: 4 }}>leads</div>
-                </Card>
-              ))}
-            </div>
+            <div className="grid-2" style={{ marginBottom: 28 }}>
+              {/* Overdue payments — act on these first */}
+              <Card
+                title="Overdue Payments"
+                accent="terracotta"
+                urgent={overdue.length > 0}
+                badge={overdue.length > 0 ? overdue.length : null}
+              >
+                {overdue.length === 0 ? (
+                  <p style={{ color: 'var(--color-text-sub)', fontSize: 13 }}>No overdue payments — nothing to chase today.</p>
+                ) : (
+                  overdue.map((o, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => navigate(`/ae/payments/${o.eventId}`)}
+                      style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: i < overdue.length - 1 ? '1px solid var(--color-border)' : 'none', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', font: 'inherit' }}
+                    >
+                      <div>
+                        <div style={{ fontWeight: 500, fontSize: 13, color: 'var(--color-text)' }}>{o.client}</div>
+                        <div style={{ fontSize: 11, color: 'var(--terracotta-text)' }}>{o.daysOverdue} days overdue</div>
+                      </div>
+                      <span style={{ fontWeight: 600, color: 'var(--terracotta-text)' }}>{o.amount}</span>
+                    </button>
+                  ))
+                )}
+              </Card>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 28 }}>
-              {/* Follow-ups due today */}
-              <Card title="Follow-ups Due Today" accent="gold">
+              {/* Follow-ups due — hot leads first */}
+              <Card title="Follow-ups to Send" accent="gold" badge={followups.length || null}>
                 {followups.length === 0 && <p style={{ color: 'var(--color-text-sub)', fontSize: 13 }}>No follow-ups due.</p>}
                 {followups.map((f, i) => (
                   <div key={f._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: i < followups.length - 1 ? '1px solid var(--color-border)' : 'none' }}>
@@ -122,42 +160,39 @@ export default function AEDashboard() {
                   </div>
                 ))}
               </Card>
-
-              {/* Upcoming bookings */}
-              <Card title="Upcoming Bookings This Week" accent="sage">
-                {upcoming.length === 0 && <p style={{ color: 'var(--color-text-sub)', fontSize: 13 }}>No upcoming bookings.</p>}
-                {upcoming.map((b, i) => (
-                  <div key={b._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: i < upcoming.length - 1 ? '1px solid var(--color-border)' : 'none' }}>
-                    <div>
-                      <div style={{ fontWeight: 500, fontSize: 13 }}>{b.clientName}</div>
-                      <div style={{ fontSize: 11, color: 'var(--color-text-sub)' }}>{formatDate(b.eventDate)} · {b.venue}</div>
-                    </div>
-                    <Badge variant={b.status} />
-                  </div>
-                ))}
-              </Card>
             </div>
 
-            {/* Overdue payments */}
-            <Card
-              title="Overdue Payment Alerts"
-              accent="terracotta"
-              urgent={overdue.length > 0}
-              badge={overdue.length > 0 ? overdue.length : null}
-            >
-              {overdue.length === 0 ? (
-                <p style={{ color: 'var(--color-text-sub)', fontSize: 13 }}>No overdue payments — nothing to chase today.</p>
-              ) : (
-                overdue.map((o, i) => (
-                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: i < overdue.length - 1 ? '1px solid var(--color-border)' : 'none' }}>
-                    <div>
-                      <div style={{ fontWeight: 500, fontSize: 13 }}>{o.client}</div>
-                      <div style={{ fontSize: 11, color: 'var(--terracotta-text)' }}>{o.daysOverdue} days overdue</div>
-                    </div>
-                    <span style={{ fontWeight: 600, color: 'var(--terracotta-text)' }}>{o.amount}</span>
+            {/* Lead counts — click to jump to that filter in Inquiries */}
+            <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', maxWidth: 480, marginBottom: 28 }}>
+              {Object.entries(leadCounts).map(([status, count]) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => navigate(`/ae/inquiries?status=${status}`)}
+                  style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
+                  title={`View ${status} leads in Inquiries`}
+                >
+                  <Card accent={status === 'hot' ? 'terracotta' : status === 'warm' ? 'gold' : 'navy'}>
+                    <div style={{ fontSize: 32, fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--navy)' }}>{count}</div>
+                    <Badge variant={status} />
+                    <div style={{ fontSize: 11, color: 'var(--color-text-sub)', marginTop: 4 }}>leads</div>
+                  </Card>
+                </button>
+              ))}
+            </div>
+
+            {/* Upcoming bookings — awareness only */}
+            <Card title="Events in the Next 7 Days" accent="sage">
+              {upcoming.length === 0 && <p style={{ color: 'var(--color-text-sub)', fontSize: 13 }}>No events in the next 7 days.</p>}
+              {upcoming.map((b, i) => (
+                <div key={b._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: i < upcoming.length - 1 ? '1px solid var(--color-border)' : 'none' }}>
+                  <div>
+                    <div style={{ fontWeight: 500, fontSize: 13 }}>{b.clientName}</div>
+                    <div style={{ fontSize: 11, color: 'var(--color-text-sub)' }}>{formatDate(b.eventDate)} · {b.venue}</div>
                   </div>
-                ))
-              )}
+                  <Badge variant={b.status} />
+                </div>
+              ))}
             </Card>
           </>
         )}

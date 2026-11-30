@@ -9,6 +9,7 @@ import ErrorPanel from '../../components/ErrorPanel';
 import { getCurrentUser } from '../../components/RequireAuth';
 import { api, formatDate } from '../../api/client';
 import { usePolling } from '../../hooks/usePolling';
+import { timeOfDayGreeting } from '../../utils/greeting';
 
 function currentUserName() {
   return getCurrentUser()?.name?.split(' ').pop() ?? 'there';
@@ -67,9 +68,9 @@ export default function CEODashboard() {
     <AppLayout role="ceo">
         <div className="page-header">
           <div>
-            <h1 className="page-title">Good morning, {currentUserName()}.</h1>
+            <h1 className="page-title">{timeOfDayGreeting()}, {currentUserName()}.</h1>
             <p style={{ color: 'var(--color-text-sub)', fontSize: 13, marginTop: 4 }}>
-              Executive overview · {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+              Nothing needs your sign-off today — here's the business snapshot for {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}.
             </p>
           </div>
         </div>

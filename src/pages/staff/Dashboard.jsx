@@ -8,6 +8,7 @@ import ErrorPanel from '../../components/ErrorPanel';
 import { getCurrentUser } from '../../components/RequireAuth';
 import { api, formatDate } from '../../api/client';
 import { usePolling } from '../../hooks/usePolling';
+import { timeOfDayGreeting } from '../../utils/greeting';
 
 function firstName() {
   return getCurrentUser()?.name?.split(' ')[0] ?? 'there';
@@ -37,14 +38,17 @@ export default function StaffDashboard() {
 
   const confirmedSuppliers = featured?.suppliers?.filter(s => s.status === 'confirmed').length ?? 0;
   const totalSuppliers = featured?.suppliers?.length ?? 0;
+  const unconfirmedSuppliers = totalSuppliers - confirmedSuppliers;
 
   return (
     <AppLayout role="staff">
         <div className="page-header">
           <div>
-            <h1 className="page-title">Welcome, {firstName()}.</h1>
+            <h1 className="page-title">{timeOfDayGreeting()}, {firstName()}.</h1>
             <p style={{ color: 'var(--color-text-sub)', fontSize: 13, marginTop: 4 }}>
-              {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+              {unconfirmedSuppliers > 0
+                ? `${unconfirmedSuppliers} supplier${unconfirmedSuppliers === 1 ? '' : 's'} still need${unconfirmedSuppliers === 1 ? 's' : ''} confirming for today's event.`
+                : "All suppliers confirmed — nothing urgent today."}
             </p>
           </div>
         </div>

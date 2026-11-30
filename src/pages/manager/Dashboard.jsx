@@ -10,6 +10,7 @@ import { useToast } from '../../hooks/useToast';
 import { getCurrentUser } from '../../components/RequireAuth';
 import { api, formatCurrency, formatDate, daysOverdue } from '../../api/client';
 import { usePolling } from '../../hooks/usePolling';
+import { timeOfDayGreeting } from '../../utils/greeting';
 
 function currentUserName() {
   return getCurrentUser()?.name?.split(' ').pop() ?? 'there';
@@ -98,14 +99,19 @@ export default function ManagerDashboard() {
       }
     });
   });
+  overdue.sort((a, b) => b.daysOverdue - a.daysOverdue);
+
+  const needsAttention = pendingVerifications.length + overdue.length;
 
   return (
     <AppLayout role="manager">
         <div className="page-header">
           <div>
-            <h1 className="page-title">Good morning, {currentUserName()}.</h1>
+            <h1 className="page-title">{timeOfDayGreeting()}, {currentUserName()}.</h1>
             <p style={{ color: 'var(--color-text-sub)', fontSize: 13, marginTop: 4 }}>
-              {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+              {needsAttention > 0
+                ? `${needsAttention} thing${needsAttention === 1 ? '' : 's'} need${needsAttention === 1 ? 's' : ''} your attention today.`
+                : "Nothing urgent today — you're caught up."}
             </p>
           </div>
         </div>
@@ -115,12 +121,7 @@ export default function ManagerDashboard() {
 
         {!loading && !error && (
           <>
-            {/* Calendar hero */}
-            <div style={{ marginBottom: 28 }}>
-              <Calendar events={calendarEvents} notes={notes} onAddNote={handleAddNote} role="manager" />
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+            <div className="grid-2" style={{ marginBottom: 28 }}>
               {/* Pending verifications */}
               <Card
                 title="Pending Payment Verification"
@@ -164,6 +165,11 @@ export default function ManagerDashboard() {
                   </div>
                 ))}
               </Card>
+            </div>
+
+            {/* Calendar — awareness only */}
+            <div style={{ marginBottom: 28 }}>
+              <Calendar events={calendarEvents} notes={notes} onAddNote={handleAddNote} role="manager" />
             </div>
           </>
         )}
