@@ -7,13 +7,18 @@ const tranche = {
   proofUploaded: { type: Boolean, default: false },
   proofFileName: { type: String, default: '' },
   proofUploadedAt: { type: Date },
+  // Set when the Operations Manager returns a proof as rejected; cleared on the next upload.
+  rejectionNote: { type: String, default: '' },
+  rejectedAt: { type: Date },
+  rejectedBy: { type: String, default: '' },
 };
 
 const historyEntrySchema = new mongoose.Schema({
   label: { type: String, required: true },
   date: { type: Date, required: true },
   amount: { type: Number, required: true },
-  status: { type: String, enum: ['verified', 'pending', 'overdue'], default: 'pending' },
+  status: { type: String, enum: ['verified', 'pending', 'overdue', 'rejected'], default: 'pending' },
+  note: { type: String, default: '' },
 }, { _id: false });
 
 const paymentSchema = new mongoose.Schema({

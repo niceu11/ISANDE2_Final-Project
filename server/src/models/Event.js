@@ -17,6 +17,23 @@ const supplierSchema = new mongoose.Schema({
   contact: { type: String, required: true },
   status: { type: String, enum: ['confirmed', 'pending', 'no-response'], default: 'pending' },
   alternates: [alternateSupplierSchema],
+  // Event-day arrival, tapped in by on-site staff.
+  checkedInAt: { type: Date },
+  checkedInBy: { type: String, default: '' },
+});
+
+const incidentSchema = new mongoose.Schema({
+  date: { type: Date, required: true },
+  text: { type: String, required: true },
+  reportedBy: { type: String, default: '' },
+  reportedByRole: { type: String, default: '' },
+});
+
+const addOnSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  amount: { type: Number, required: true, min: 0 },
+  addedAt: { type: Date, default: Date.now },
+  addedBy: { type: String, default: '' },
 });
 
 const eventSchema = new mongoose.Schema({
@@ -37,9 +54,17 @@ const eventSchema = new mongoose.Schema({
   notes: [noteSchema],
   quickNote: { type: String, default: '' },
   suppliers: [supplierSchema],
+  incidents: [incidentSchema],
+  addOns: [addOnSchema],
   instructions: [String],
   featured: { type: Boolean, default: false },
   packageSent: { type: Boolean, default: false },
+  // Pencil-booking hold: set when the status becomes 'pencil', released automatically
+  // once pencilExpiresAt passes without the booking being confirmed (housekeeping.js).
+  pencilSetAt: { type: Date },
+  pencilExpiresAt: { type: Date },
+  pencilExtensions: { type: Number, default: 0 },
+  pencilReleasedAt: { type: Date },
 }, { timestamps: true });
 
 export default mongoose.model('Event', eventSchema);

@@ -8,7 +8,9 @@ import { DetailSkeleton } from '../../components/Skeleton';
 import ErrorPanel from '../../components/ErrorPanel';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import SupplierManager from '../../components/SupplierManager';
+import AddOnManager from '../../components/AddOnManager';
 import { getCurrentUser } from '../../components/RequireAuth';
+import { pencilHoldStatus, PENCIL_HOLD_DAYS } from '../../utils/pencil';
 import {
   api, formatCurrency, formatDate, determineFollowUp,
 } from '../../api/client';
@@ -41,11 +43,15 @@ export default function ClientProfile() {
   const [savingDate, setSavingDate] = useState(false);
   const [dateError, setDateError] = useState('');
 
+  const [extendingHold, setExtendingHold] = useState(false);
+  const [extendReason, setExtendReason] = useState('');
+  const [savingExtend, setSavingExtend] = useState(false);
+
   const [savingPackage, setSavingPackage] = useState(false);
   const [sendingFollowUp, setSendingFollowUp] = useState(false);
 
-  const load = () => {
-    setLoading(true);
+  const load = (silent = false) => {
+    if (!silent) setLoading(true);
     const eventPromise = id ? api.getEvent(id) : api.getFeaturedEvent();
     eventPromise
       .then(async (event) => {
@@ -66,6 +72,7 @@ export default function ClientProfile() {
   useEffect(load, [id]);
 
   const isLocked = client?.status === 'confirmed';
+  const hold = pencilHoldStatus(client);
 
   const requestSaveStatus = () => {
     if (statusDraft === client.status) return;
@@ -107,6 +114,21 @@ export default function ClientProfile() {
       setDateError(err.message || 'Could not update date');
     } finally {
       setSavingDate(false);
+    }
+  };
+
+  const handleExtendHold = async () => {
+    setSavingExtend(true);
+    try {
+      const updated = await api.extendPencilHold(client._id, PENCIL_HOLD_DAYS, extendReason.trim(), user?.name, user?.role);
+      setClient(updated);
+      showToast(`Pencil hold extended to ${formatDate(updated.pencilExpiresAt)}.`, 'success');
+      setExtendingHold(false);
+      setExtendReason('');
+    } catch (err) {
+      showToast(err.message || 'Could not extend the hold', 'error');
+    } finally {
+      setSavingExtend(false);
     }
   };
 
@@ -256,7 +278,29 @@ export default function ClientProfile() {
                 )}
                 {statusError && <p style={{ color: 'var(--terracotta-text)', fontSize: 12, marginTop: 8 }}>{statusError}</p>}
                 {!isLocked && !client.eventDate && (
-                  <p style={{ fontSize: 11.5, color: 'var(--color-text-sub)', marginTop: 8 }}>Set an event date before marking this Confirmed.</p>
+                  <p style={{ fontSize: 11.5, color: 'var(--color-text-sub)', marginTop: 8 }}>Set an event date before pencil-booking or confirming.</p>
+                )}
+
+                {hold && (
+                  <div className={`pencil-hold ${hold.expiringSoon ? 'pencil-hold-urgent' : ''}`}>
+                    <div>
+                      <div className="pencil-hold-title">✎ {hold.label}</div>
+                      <div className="pencil-hold-meta">
+                        Held until {formatDate(client.pencilExpiresAt, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                        {client.pencilExtensions > 0 && ` · extended ${client.pencilExtensions}×`}
+                        . The date is released automatically if the client hasn't confirmed by then.
+                      </div>
+                    </div>
+                    <button className="btn btn-secondary" style={{ fontSize: 12, padding: '6px 12px', whiteSpace: 'nowrap' }}
+                      onClick={() => setExtendingHold(true)}>
+                      Extend {PENCIL_HOLD_DAYS} days
+                    </button>
+                  </div>
+                )}
+                {!hold && client.pencilReleasedAt && client.status !== 'confirmed' && (
+                  <p style={{ fontSize: 11.5, color: 'var(--terracotta-text)', marginTop: 10 }}>
+                    Pencil hold expired on {formatDate(client.pencilReleasedAt)} — the date was released. Pencil-book it again if the client is still interested.
+                  </p>
                 )}
 
                 <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--color-border)' }}>
@@ -297,6 +341,18 @@ export default function ClientProfile() {
               </Card>
             </div>
 
+            {/* Add-ons — late additions that raise the balance due */}
+            <div style={{ marginBottom: 24 }}>
+              <Card
+                title="Add-Ons"
+                subtitle="Extras added after booking — each one is added to the balance due"
+                accent="gold"
+                badge={client.addOns?.length || null}
+              >
+                <AddOnManager event={client} onUpdated={(updated) => { setClient(updated); load(true); }} />
+              </Card>
+            </div>
+
             {/* Suppliers */}
             <div style={{ marginBottom: 24 }}>
               <Card
@@ -308,6 +364,27 @@ export default function ClientProfile() {
                 <SupplierManager event={client} onUpdated={setClient} />
               </Card>
             </div>
+
+            {/* Event-day incidents, logged by on-site staff */}
+            {client.incidents?.length > 0 && (
+              <div style={{ marginBottom: 24 }}>
+                <Card title="Event-Day Incidents" subtitle="Logged by on-site staff" accent="terracotta" badge={client.incidents.length}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    {client.incidents.map((inc, i) => (
+                      <div key={inc._id} style={{ paddingBottom: 12, borderBottom: i < client.incidents.length - 1 ? '1px solid var(--color-border)' : 'none' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-heading)' }}>{inc.reportedBy || 'On-site staff'}</span>
+                          <span style={{ fontSize: 11, color: 'var(--color-text-sub)' }}>
+                            {formatDate(inc.date, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                          </span>
+                        </div>
+                        <p style={{ fontSize: 13, lineHeight: 1.6 }}>{inc.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              </div>
+            )}
 
             {/* Notes log */}
             <Card title="Notes Log" accent="sage">
@@ -325,6 +402,24 @@ export default function ClientProfile() {
               </div>
             </Card>
           </>
+        )}
+
+        {extendingHold && (
+          <ConfirmDialog
+            title={`Extend the pencil hold by ${PENCIL_HOLD_DAYS} days?`}
+            message={`Only extend if no other client has asked about ${formatDate(client.eventDate)}. The new deadline is added to the notes log and the History page.`}
+            confirmLabel="Extend hold"
+            busy={savingExtend}
+            onConfirm={handleExtendHold}
+            onCancel={() => { setExtendingHold(false); setExtendReason(''); }}
+          >
+            <div className="form-group">
+              <label className="form-label" htmlFor="extend-reason">Reason (optional)</label>
+              <input id="extend-reason" className="form-input"
+                placeholder="e.g. Client is abroad until Friday"
+                value={extendReason} onChange={e => setExtendReason(e.target.value)} />
+            </div>
+          </ConfirmDialog>
         )}
 
         {confirmingStatus && (

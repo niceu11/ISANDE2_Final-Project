@@ -4,7 +4,7 @@ import ThemeToggle from './ThemeToggle';
 import { getCurrentUser } from './RequireAuth';
 import {
   DashboardIcon, InquiriesIcon, CalendarIcon, ClientsIcon,
-  PaymentsIcon, ReportsIcon, EventDayIcon, HistoryIcon, LogoutIcon,
+  PaymentsIcon, ReportsIcon, EventDayIcon, HistoryIcon, LogoutIcon, SettingsIcon,
 } from './icons/NavIcons';
 import './Sidebar.css';
 
@@ -21,6 +21,7 @@ const NAV_ITEMS = {
     { label: 'Calendar',   path: '/calendar',          Icon: CalendarIcon },
     { label: 'Reports',    path: '/reports',           Icon: ReportsIcon },
     { label: 'History',    path: '/history',           Icon: HistoryIcon },
+    { label: 'Settings',   path: '/settings',          Icon: SettingsIcon },
   ],
   ceo: [
     { label: 'Dashboard',  path: '/ceo/dashboard', Icon: DashboardIcon },

@@ -1,7 +1,14 @@
+import { pencilHoldStatus } from './utils/pencil';
+
 const DAY_MS = 24 * 60 * 60 * 1000;
+export const DEFAULT_REMINDER_DAYS = 7;
+const TRANCHE_LABEL = { downpayment: 'Downpayment', balance: 'Balance' };
 
 const TYPE_LABEL = {
   inquiry: 'New Inquiry',
+  payment: 'Payment',
+  incident: 'Incident',
+  pencil: 'Pencil Hold',
   followup: 'Follow-up',
   upcoming: 'Upcoming Event',
   deadline: 'Deadline',
@@ -11,9 +18,40 @@ const TYPE_LABEL = {
 
 const PRIORITY_RANK = { urgent: 0, normal: 1, low: 2 };
 
-export function computeNotifications({ events = [], calendarNotes = [] }) {
-  const now = Date.now();
+export function computeNotifications({ events = [], calendarNotes = [], payments = [], reminderDays = DEFAULT_REMINDER_DAYS, now = Date.now() }) {
   const items = [];
+
+  payments.forEach(p => {
+    ['downpayment', 'balance'].forEach(field => {
+      const t = p[field];
+      if (!t || !t.amount) return;
+      const label = TRANCHE_LABEL[field];
+      if (t.status === 'overdue') {
+        const days = Math.max(0, Math.floor((now - new Date(t.dueDate).getTime()) / DAY_MS));
+        items.push({
+          id: `payment-overdue-${p._id}-${field}`,
+          type: 'payment',
+          entityId: p.eventId,
+          text: `${label} overdue: ${p.clientName}${days ? ` (${days}d late)` : ''}`,
+          date: t.dueDate,
+          priority: 'urgent',
+        });
+      } else if (t.status === 'pending' && !t.proofUploaded && t.dueDate) {
+        const daysOut = (new Date(t.dueDate).getTime() - now) / DAY_MS;
+        if (daysOut >= 0 && daysOut <= reminderDays) {
+          const rounded = Math.ceil(daysOut);
+          items.push({
+            id: `payment-due-${p._id}-${field}`,
+            type: 'payment',
+            entityId: p.eventId,
+            text: `${label} due ${rounded === 0 ? 'today' : `in ${rounded}d`}: ${p.clientName}`,
+            date: t.dueDate,
+            priority: rounded <= 1 ? 'urgent' : 'normal',
+          });
+        }
+      }
+    });
+  });
 
   events.forEach(e => {
     if (e.createdAt && now - new Date(e.createdAt).getTime() < DAY_MS) {
@@ -24,6 +62,41 @@ export function computeNotifications({ events = [], calendarNotes = [] }) {
         text: `New inquiry logged: ${e.clientName}`,
         date: e.createdAt,
         priority: 'low',
+      });
+    }
+
+    (e.incidents ?? []).forEach(inc => {
+      if (now - new Date(inc.date).getTime() < 2 * DAY_MS) {
+        items.push({
+          id: `incident-${inc._id}`,
+          type: 'incident',
+          entityId: e._id,
+          text: `Incident at ${e.clientName}: ${inc.text}`,
+          date: inc.date,
+          priority: 'urgent',
+        });
+      }
+    });
+
+    const hold = pencilHoldStatus(e, now);
+    if (hold?.expiringSoon) {
+      items.push({
+        id: `pencil-${e._id}`,
+        type: 'pencil',
+        entityId: e._id,
+        text: `${e.clientName}: ${hold.label.toLowerCase()}`,
+        date: e.pencilExpiresAt,
+        priority: 'urgent',
+      });
+    }
+    if (e.pencilReleasedAt && now - new Date(e.pencilReleasedAt).getTime() < 3 * DAY_MS) {
+      items.push({
+        id: `pencil-released-${e._id}`,
+        type: 'pencil',
+        entityId: e._id,
+        text: `Pencil hold expired — date released: ${e.clientName}`,
+        date: e.pencilReleasedAt,
+        priority: 'normal',
       });
     }
 

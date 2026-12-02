@@ -6,7 +6,8 @@ export const STATUS_MEANING = {
   cold:      'Unresponsive after repeated follow-ups',
   confirmed: 'Booking confirmed — date is locked in',
   verified:  'Payment checked against the bank record',
-  pencil:    'Date is held but not yet confirmed or paid',
+  pencil:    'Date is held for 3 days while the client confirms — released automatically if not confirmed',
   overdue:   'Payment is past its due date',
+  rejected:  'Proof of payment was returned by the Operations Manager — see the note',
   pending:   'Awaiting the next step',
 };

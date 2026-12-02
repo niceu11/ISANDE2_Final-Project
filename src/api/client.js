@@ -1,11 +1,28 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
 
+function sessionToken() {
+  try {
+    return JSON.parse(localStorage.getItem('soiree-user'))?.token ?? null;
+  } catch {
+    return null;
+  }
+}
+
 async function request(path, options = {}) {
+  const token = sessionToken();
   const res = await fetch(`${API_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     ...options,
   });
   const data = await res.json().catch(() => null);
+  // An expired or missing session: drop it and send the user back to sign in.
+  if (res.status === 401 && path !== '/auth/login') {
+    localStorage.removeItem('soiree-user');
+    if (window.location.pathname !== '/login') window.location.assign('/login');
+  }
   if (!res.ok) {
     throw new Error(data?.error || `Request failed: ${res.status}`);
   }
@@ -33,6 +50,8 @@ export const api = {
     request(`/events/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status, author, authorRole }) }),
   updateEventDate: (id, eventDate, author, authorRole) =>
     request(`/events/${id}/date`, { method: 'PATCH', body: JSON.stringify({ eventDate, author, authorRole }) }),
+  extendPencilHold: (id, days, reason, author, authorRole) =>
+    request(`/events/${id}/pencil/extend`, { method: 'PATCH', body: JSON.stringify({ days, reason, author, authorRole }) }),
   updateEventPackageSent: (id, packageSent, author, authorRole) =>
     request(`/events/${id}/package-sent`, { method: 'PATCH', body: JSON.stringify({ packageSent, author, authorRole }) }),
 
@@ -42,6 +61,14 @@ export const api = {
     request(`/events/${eventId}/suppliers/${supplierId}`, { method: 'PATCH', body: JSON.stringify(payload) }),
   addAlternateSupplier: (eventId, supplierId, payload) =>
     request(`/events/${eventId}/suppliers/${supplierId}/alternates`, { method: 'POST', body: JSON.stringify(payload) }),
+  addAddOn: (eventId, name, amount, author, authorRole) =>
+    request(`/events/${eventId}/add-ons`, { method: 'POST', body: JSON.stringify({ name, amount, author, authorRole }) }),
+  removeAddOn: (eventId, addOnId, author, authorRole) =>
+    request(`/events/${eventId}/add-ons/${addOnId}`, { method: 'DELETE', body: JSON.stringify({ author, authorRole }) }),
+  checkInSupplier: (eventId, supplierId, checkedIn, author, authorRole) =>
+    request(`/events/${eventId}/suppliers/${supplierId}/check-in`, { method: 'PATCH', body: JSON.stringify({ checkedIn, author, authorRole }) }),
+  logIncident: (eventId, text, author, authorRole) =>
+    request(`/events/${eventId}/incidents`, { method: 'POST', body: JSON.stringify({ text, author, authorRole }) }),
   promoteAlternate: (eventId, supplierId, altId) =>
     request(`/events/${eventId}/suppliers/${supplierId}/alternates/${altId}/promote`, { method: 'POST' }),
 
@@ -50,6 +77,8 @@ export const api = {
   getPaymentByEvent: (eventId) => request(`/payments/event/${eventId}`),
   verifyPayment: (eventId, field, author, authorRole) =>
     request(`/payments/event/${eventId}/verify`, { method: 'PATCH', body: JSON.stringify({ field, author, authorRole }) }),
+  rejectPayment: (eventId, field, note, author, authorRole) =>
+    request(`/payments/event/${eventId}/reject`, { method: 'PATCH', body: JSON.stringify({ field, note, author, authorRole }) }),
   uploadProof: (eventId, field, fileName, author, authorRole) =>
     request(`/payments/event/${eventId}/upload-proof`, { method: 'PATCH', body: JSON.stringify({ field, fileName, author, authorRole }) }),
 
@@ -60,6 +89,18 @@ export const api = {
     request(`/calendar-notes/${id}`, { method: 'DELETE' }),
 
   getAuditLogs: () => request('/audit-logs'),
+
+  getSettings: () => request('/settings'),
+  updateSettings: (payload) =>
+    request('/settings', { method: 'PUT', body: JSON.stringify(payload) }),
+
+  getUsers: () => request('/users'),
+  createUser: (payload) =>
+    request('/users', { method: 'POST', body: JSON.stringify(payload) }),
+  updateUser: (id, payload) =>
+    request(`/users/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+  removeUser: (id, payload = {}) =>
+    request(`/users/${id}`, { method: 'DELETE', body: JSON.stringify(payload) }),
 };
 
 export function formatCurrency(amount) {

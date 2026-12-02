@@ -235,6 +235,9 @@
 }
 
 .notif-row-dot-followup     { background: var(--gold); }
+.notif-row-dot-payment      { background: var(--terracotta); }
+.notif-row-dot-incident     { background: var(--terracotta); }
+.notif-row-dot-pencil       { background: var(--gold); }
 .notif-row-dot-inquiry      { background: var(--navy); }
 .notif-row-dot-upcoming     { background: var(--sage); }
 .notif-row-dot-deadline     { background: var(--terracotta); }

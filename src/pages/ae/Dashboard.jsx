@@ -11,6 +11,7 @@ import { usePolling } from '../../hooks/usePolling';
 import { getCurrentUser } from '../../components/RequireAuth';
 import { useToast } from '../../hooks/useToast';
 import { timeOfDayGreeting } from '../../utils/greeting';
+import { pencilHoldStatus } from '../../utils/pencil';
 
 function currentUserName() {
   return getCurrentUser()?.name?.split(' ').pop() ?? 'there';
@@ -71,7 +72,13 @@ export default function AEDashboard() {
   });
   overdue.sort((a, b) => b.daysOverdue - a.daysOverdue);
 
-  const needsAttention = overdue.length + followups.length;
+  const pencilHolds = events
+    .map(e => ({ event: e, hold: pencilHoldStatus(e) }))
+    .filter(x => x.hold)
+    .sort((a, b) => a.hold.msLeft - b.hold.msLeft);
+  const expiringHolds = pencilHolds.filter(x => x.hold.expiringSoon).length;
+
+  const needsAttention = overdue.length + followups.length + expiringHolds;
 
   const user = getCurrentUser();
   const handleTextFollowUp = async (event) => {
@@ -181,6 +188,34 @@ export default function AEDashboard() {
               ))}
             </div>
 
+            <div className="grid-2">
+            {/* Pencil holds — released automatically after 3 days unless confirmed or extended */}
+            <Card
+              title="Pencil Holds"
+              subtitle="Released automatically if not confirmed in time"
+              accent="gold"
+              urgent={expiringHolds > 0}
+              badge={pencilHolds.length || null}
+            >
+              {pencilHolds.length === 0 && <p style={{ color: 'var(--color-text-sub)', fontSize: 13 }}>No dates are pencil-booked right now.</p>}
+              {pencilHolds.map(({ event: e, hold }, i) => (
+                <button
+                  key={e._id}
+                  type="button"
+                  onClick={() => navigate(`/ae/clients/${e._id}`)}
+                  style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', background: 'none', border: 'none', borderBottom: i < pencilHolds.length - 1 ? '1px solid var(--color-border)' : 'none', textAlign: 'left', cursor: 'pointer', font: 'inherit' }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 500, fontSize: 13, color: 'var(--color-text)' }}>{e.clientName}</div>
+                    <div style={{ fontSize: 11, color: 'var(--color-text-sub)' }}>{formatDate(e.eventDate)} · {e.venue || 'Venue TBD'}</div>
+                  </div>
+                  <span style={{ fontSize: 11.5, fontWeight: 600, color: hold.expiringSoon ? 'var(--terracotta-text)' : 'var(--color-text-sub)' }}>
+                    {hold.label.replace('Hold expires', 'Expires')}
+                  </span>
+                </button>
+              ))}
+            </Card>
+
             {/* Upcoming bookings — awareness only */}
             <Card title="Events in the Next 7 Days" accent="sage">
               {upcoming.length === 0 && <p style={{ color: 'var(--color-text-sub)', fontSize: 13 }}>No events in the next 7 days.</p>}
@@ -194,6 +229,7 @@ export default function AEDashboard() {
                 </div>
               ))}
             </Card>
+            </div>
           </>
         )}
 

@@ -33,6 +33,13 @@ function TrancheProof({ tranche, field, uploading, onUpload }) {
 
   return (
     <>
+      {tranche.rejectionNote && (
+        <div className="proof-status proof-status-rejected" style={{ marginBottom: 10 }}>
+          <strong>Proof returned{tranche.rejectedBy ? ` by ${tranche.rejectedBy}` : ''}{tranche.rejectedAt ? ` on ${formatDate(tranche.rejectedAt, { month: 'short', day: 'numeric' })}` : ''}</strong>
+          <span>“{tranche.rejectionNote}”</span>
+          <span className="proof-status-meta">Upload a corrected proof below.</span>
+        </div>
+      )}
       <input
         ref={inputRef}
         type="file"
@@ -157,7 +164,10 @@ export default function PaymentTracker() {
                   <tbody>
                     {data.history.map((h, i) => (
                       <tr key={i}>
-                        <td>{h.label}</td>
+                        <td>
+                          {h.label}
+                          {h.note && <div style={{ fontSize: 11.5, color: 'var(--color-text-sub)', marginTop: 2 }}>Note: {h.note}</div>}
+                        </td>
                         <td>{formatDate(h.date)}</td>
                         <td style={{ fontWeight: 600 }}>{formatCurrency(h.amount)}</td>
                         <td><Badge variant={h.status} /></td>

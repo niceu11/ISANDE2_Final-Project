@@ -25,6 +25,9 @@ export default function ManagerDashboard() {
   const [error, setError] = useState('');
   const [pendingVerify, setPendingVerify] = useState(null);
   const [verifying, setVerifying] = useState(false);
+  const [pendingReject, setPendingReject] = useState(null);
+  const [rejectNote, setRejectNote] = useState('');
+  const [rejecting, setRejecting] = useState(false);
   const showToast = useToast();
 
   const load = (silent = false) => {
@@ -52,6 +55,23 @@ export default function ManagerDashboard() {
     } finally {
       setVerifying(false);
       setPendingVerify(null);
+    }
+  };
+
+  const closeReject = () => { setPendingReject(null); setRejectNote(''); };
+
+  const confirmReject = async () => {
+    if (!pendingReject || !rejectNote.trim()) return;
+    setRejecting(true);
+    try {
+      await api.rejectPayment(pendingReject.eventId, pendingReject.field, rejectNote.trim(), user?.name, user?.role);
+      load();
+      showToast(`Returned ${pendingReject.label.toLowerCase()} proof for ${pendingReject.client} to the account executive.`, 'success');
+      closeReject();
+    } catch (err) {
+      showToast(err.message || 'Could not reject payment', 'error');
+    } finally {
+      setRejecting(false);
     }
   };
 
@@ -143,10 +163,16 @@ export default function ManagerDashboard() {
                         )}
                       </div>
                     </div>
-                    <button className="btn btn-primary" style={{ fontSize: 12, padding: '6px 14px' }}
-                      onClick={() => requestVerify(p)}>
-                      Verify
-                    </button>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button className="btn btn-secondary" style={{ fontSize: 12, padding: '6px 12px' }}
+                        onClick={() => setPendingReject(p)}>
+                        Reject
+                      </button>
+                      <button className="btn btn-primary" style={{ fontSize: 12, padding: '6px 14px' }}
+                        onClick={() => requestVerify(p)}>
+                        Verify
+                      </button>
+                    </div>
                   </div>
                 ))}
               </Card>
@@ -172,6 +198,35 @@ export default function ManagerDashboard() {
               <Calendar events={calendarEvents} notes={notes} onAddNote={handleAddNote} role="manager" />
             </div>
           </>
+        )}
+
+        {pendingReject && (
+          <ConfirmDialog
+            title="Reject this proof of payment?"
+            message={`The proof goes back to the account executive with your note so they can ask ${pendingReject.client} for a corrected one.`}
+            confirmLabel="Reject Payment"
+            busy={rejecting}
+            confirmDisabled={!rejectNote.trim()}
+            onConfirm={confirmReject}
+            onCancel={closeReject}
+          >
+            <div className="quick-view-rows" style={{ marginBottom: 'var(--space-md)' }}>
+              <div className="quick-view-row">
+                <span>{pendingReject.label}</span>
+                <strong>{pendingReject.amount}</strong>
+              </div>
+              <div className="quick-view-row">
+                <span>Proof submitted</span>
+                <strong>{pendingReject.proofFileName || 'proof-of-payment'}</strong>
+              </div>
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="reject-note">What's wrong with it? (required)</label>
+              <textarea id="reject-note" className="form-input" rows={3} style={{ resize: 'vertical' }}
+                placeholder="e.g. Amount on the deposit slip is ₱20,000, not ₱40,000"
+                value={rejectNote} onChange={e => setRejectNote(e.target.value)} />
+            </div>
+          </ConfirmDialog>
         )}
 
         {pendingVerify && (

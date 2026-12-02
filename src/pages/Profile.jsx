@@ -1,6 +1,13 @@
 import AppLayout from '../components/AppLayout';
 import Card from '../components/Card';
 import { getCurrentUser } from '../components/RequireAuth';
+import { useTheme } from '../hooks/useTheme';
+
+const APPEARANCE_OPTIONS = [
+  { value: 'system', label: 'Match device' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
 
 const ROLE_LABEL = {
   ae: 'Account Executive',
@@ -12,6 +19,7 @@ const ROLE_LABEL = {
 export default function Profile() {
   const user = getCurrentUser();
   const role = user?.role ?? 'ae';
+  const { preference, setTheme } = useTheme();
 
   return (
     <AppLayout role={role}>
@@ -46,6 +54,27 @@ export default function Profile() {
             <span>Role</span>
             <strong>{ROLE_LABEL[role] ?? role}</strong>
           </div>
+        </div>
+
+        <div style={{ marginTop: 20 }}>
+          <div className="form-label" id="appearance-label">Appearance</div>
+          <div className="segmented" role="radiogroup" aria-labelledby="appearance-label">
+            {APPEARANCE_OPTIONS.map(o => (
+              <button
+                key={o.value}
+                type="button"
+                role="radio"
+                aria-checked={preference === o.value}
+                className={`segmented-option ${preference === o.value ? 'segmented-option-active' : ''}`}
+                onClick={() => setTheme(o.value)}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+          <p style={{ fontSize: 11.5, color: 'var(--color-text-sub)', marginTop: 6 }}>
+            “Match device” switches between light and dark automatically with your computer or phone setting.
+          </p>
         </div>
 
         <p style={{ fontSize: 11.5, color: 'var(--color-text-sub)', marginTop: 16 }}>

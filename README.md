@@ -3,6 +3,9 @@
  - npm install
  - npm run seed (for both front-end and back-end)
  - npm run dev:all (to run both front-end and back-end)
+ - npm test (unit tests, plus API integration tests against a throwaway `soiree-hub-test` database; these are skipped if MongoDB isn't running)
+
+Optional: set `AUTH_SECRET` in `server/.env` (see `server/.env.example`). Without it the API uses a development secret and prints a warning.
  
 # React + Vite
 

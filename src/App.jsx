@@ -15,6 +15,7 @@ import ManagerDashboard from './pages/manager/Dashboard';
 import CEODashboard     from './pages/ceo/Dashboard';
 import StaffDashboard   from './pages/staff/Dashboard';
 import EventDay         from './pages/staff/EventDay';
+import Settings         from './pages/manager/Settings';
 
 const ALL_ROLES = ['ae', 'manager', 'ceo', 'staff'];
 
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="/ae/payments/:id" element={<RequireAuth allow={['ae']}><PaymentTracker /></RequireAuth>} />
 
         <Route path="/manager/dashboard" element={<RequireAuth allow={['manager']}><ManagerDashboard /></RequireAuth>} />
+        <Route path="/settings"          element={<RequireAuth allow={['manager']}><Settings /></RequireAuth>} />
         <Route path="/ceo/dashboard"     element={<RequireAuth allow={['ceo']}><CEODashboard /></RequireAuth>} />
 
         <Route path="/staff/dashboard"   element={<RequireAuth allow={['staff']}><StaffDashboard /></RequireAuth>} />

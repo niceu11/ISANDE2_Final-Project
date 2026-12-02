@@ -7,6 +7,9 @@ import { getCurrentUser } from './RequireAuth';
 import './NotificationPanel.css';
 
 const SECTIONS = [
+  { key: 'incident',     title: 'Event-Day Incidents' },
+  { key: 'payment',      title: 'Payments' },
+  { key: 'pencil',       title: 'Pencil Holds' },
   { key: 'followup',     title: 'Follow-ups' },
   { key: 'inquiry',      title: 'New Inquiries' },
   { key: 'upcoming',     title: 'Upcoming Events' },
@@ -18,7 +21,11 @@ const SECTIONS = [
 const MAX_VISIBLE_PER_SECTION = 4;
 
 function destinationFor(item, role) {
-  if (item.type === 'inquiry' || item.type === 'followup') {
+  if (item.type === 'payment') {
+    if (role === 'ae') return `/ae/payments/${item.entityId}`;
+    return role === 'manager' ? '/manager/dashboard' : null;
+  }
+  if (item.type === 'inquiry' || item.type === 'followup' || item.type === 'pencil' || item.type === 'incident') {
     return role === 'ae' ? `/ae/clients/${item.entityId}` : null;
   }
   return '/calendar';
@@ -48,9 +55,12 @@ export default function NotificationPanel() {
   };
 
   const load = () => {
-    Promise.all([api.getEvents(), api.getCalendarNotes()])
-      .then(([events, calendarNotes]) => {
-        setItems(computeNotifications({ events, calendarNotes }));
+    // Staff only see event-day information (4.1), so payment alerts are left out for them.
+    const paymentsPromise = getCurrentUser()?.role === 'staff' ? Promise.resolve([]) : api.getPayments().catch(() => []);
+    const settingsPromise = api.getSettings().catch(() => null);
+    Promise.all([api.getEvents(), api.getCalendarNotes(), paymentsPromise, settingsPromise])
+      .then(([events, calendarNotes, payments, settings]) => {
+        setItems(computeNotifications({ events, calendarNotes, payments, reminderDays: settings?.paymentReminderDays }));
         setPulse(true);
         setTimeout(() => setPulse(false), 700);
       })

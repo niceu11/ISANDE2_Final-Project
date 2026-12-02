@@ -10,6 +10,7 @@ const VARIANTS = {
   overdue:   { label: 'Overdue',   className: 'badge-overdue' },
   verified:  { label: 'Verified',  className: 'badge-verified' },
   pending:   { label: 'Pending',   className: 'badge-pending' },
+  rejected:  { label: 'Rejected',  className: 'badge-overdue' },
 };
 
 export default function Badge({ variant, label }) {
